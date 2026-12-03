@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ficha · Fallow Creek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE: melancolia, cidade abandonada na névoa, cinza e ferrugem, silêncio
+   IDEA: a ficha de papel úmido largada numa cidade que a neblina engoliu; uma placa de boas-vindas meio apagada
+   PICTURE: névoa que se move, cinzas caindo, granulado de filme; a placa verde desbotada no topo
+   COLOUR and TYPE: carvão, osso e ferrugem, uma só paleta de noite; Cormorant Garamond nos títulos, Source Sans 3 no texto
+   LAYOUT: abas; no PC em cima e em duas colunas, no celular embaixo e em uma coluna */
+:root{color-scheme:dark;--bg:#111213;--card:rgba(26,27,28,.80);--ink:#ddd7ca;--mute:#9a968d;--line:rgba(221,215,202,.13);
+--bone:#d9d1bf;--rust:#a8452f;--rust2:#cf6a4f;--sign:#33493d;--fog:#8f9391}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#2a2c2d 0%,#141516 55%,#0c0c0d 100%) fixed;color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0;line-height:1.05}
+h2{font-size:27px;margin-bottom:12px;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:7px 2px;width:100%;border-radius:0}
+textarea{border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;min-height:110px;background:rgba(0,0,0,.18)}
+input::placeholder,textarea::placeholder{color:#6f6c66}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bone)}
+select option{background:#1b1c1d}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--rust2);outline-offset:2px}
+/* atmosfera */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fog{position:absolute;inset:-20% -60%;background:radial-gradient(40% 30% at 20% 60%,rgba(160,165,163,.22),transparent 70%),radial-gradient(35% 25% at 70% 40%,rgba(160,165,163,.18),transparent 70%),radial-gradient(45% 30% at 45% 85%,rgba(170,172,170,.2),transparent 70%);filter:blur(30px);animation:drift 70s linear infinite alternate}
+.fog.b{animation-duration:110s;animation-direction:alternate-reverse;opacity:.8;top:10%}
+.fog.c{animation-duration:150s;opacity:.55;top:-30%}
+@keyframes drift{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+#ash{position:absolute;inset:0;width:100%;height:100%}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:40;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}}
+.fogtop{position:fixed;left:0;right:0;bottom:0;height:30vh;pointer-events:none;z-index:5;background:linear-gradient(to top,rgba(140,144,142,.16),transparent)}
+body.nofx .fx,body.nofx .grain,body.nofx .fogtop{display:none}
+/* topo */
+.top{position:relative;z-index:10;padding:18px max(4vw,16px) 10px;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:16px;align-items:center}
+.sign{width:clamp(120px,22vw,190px);flex:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.brand small{display:block;color:var(--mute);font-size:15px;font-style:italic;font-family:"Cormorant Garamond",serif;margin-top:4px;font-size:18px}
+.brand h1{font-size:clamp(32px,5vw,50px);font-weight:500}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools select{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:auto;max-width:240px;min-height:44px}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;font-weight:600;background:var(--bone);color:#18181a}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.rust{background:var(--rust);color:#f3eadb}
+.ico{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:rgba(0,0,0,.25)}
+.ico svg{width:22px;height:22px}
+.status{font-size:13px;color:var(--mute);width:100%;text-align:right}
+/* abas */
+.tabs{position:sticky;top:0;z-index:12;background:linear-gradient(rgba(17,18,19,.94),rgba(17,18,19,.82));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:1240px;margin:auto;display:flex;gap:4px;padding:0 max(4vw,16px)}
+.tabs a{display:flex;align-items:center;gap:8px;padding:14px 16px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:2px solid transparent;min-height:50px}
+.tabs a svg{width:20px;height:20px}
+.tabs a[aria-current=page]{color:var(--bone);border-color:var(--rust2)}
+main{position:relative;z-index:6;max-width:1240px;margin:auto;padding:22px max(4vw,16px) 120px}
+.pane{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.pane.on{display:grid;animation:rise .45s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.col{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;backdrop-filter:blur(5px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.wide{grid-column:1/-1}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+label.l{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+.banner{grid-column:1/-1;border:1px solid rgba(207,106,79,.4);background:rgba(168,69,47,.14);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+/* recursos */
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.meter{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(0,0,0,.2)}
+.meter b{font-size:13px;color:var(--mute);font-weight:600}
+.meter .num{font-family:"Cormorant Garamond",serif;font-size:clamp(40px,9vw,56px);line-height:1;margin:4px 0 8px;display:flex;align-items:baseline;gap:6px}
+.meter .num span{font-size:22px;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bone);transition:width .4s}
+.meter.pd .bar i{background:var(--rust2)}
+.pm{display:flex;gap:6px;margin-top:10px}
+.pm button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--line);font-size:20px;font-weight:700}
+.formula{font-size:13px;color:var(--mute);margin-top:8px}
+.checks{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--rust);flex:none}
+/* atributos e perícias */
+.attr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.attr strong{font-size:17px}.attr small{display:block;color:var(--mute);font-size:13px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);font-size:20px;font-weight:700}
+.step button:disabled{opacity:.25;cursor:default}
+.step output{font-family:"Cormorant Garamond",serif;font-size:36px;width:40px;text-align:center}
+.roll{width:44px;height:44px;border-radius:10px;background:rgba(217,209,191,.1);display:grid;place-items:center;margin-left:6px}
+.roll svg{width:22px;height:22px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{font-size:14px;padding:4px 11px;border-radius:20px;background:rgba(217,209,191,.1);font-weight:600}
+.chip.warn{background:rgba(207,106,79,.18);color:var(--rust2)}
+.per{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.sk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.dot{width:44px;height:44px;display:grid;place-items:center}
+.dot i{width:22px;height:22px;border-radius:50%;border:2px solid #6f6c66;display:block}
+.dot[data-l="1"] i{border-color:var(--bone);box-shadow:inset 0 0 0 4px #1a1b1c,inset 0 0 0 11px var(--bone)}
+.dot[data-l="2"] i{border-color:var(--bone);background:var(--bone)}
+.sk .nm{font-weight:600;line-height:1.2}.sk .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.sk .nm input{font-size:15px;padding:2px}
+.tag{font-family:"Special Elite",serif;font-size:11px;color:var(--rust2);margin-left:6px;font-weight:400}
+.dice{min-width:64px;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(217,209,191,.08);font-weight:700;padding:0 10px;white-space:nowrap}
+.dice small{font-weight:400;color:var(--mute)}
+.legend{font-size:13px;color:var(--mute);margin-top:10px}
+.arq p{margin:6px 0 0}.arq h3{font-size:20px;margin:16px 0 2px;color:var(--bone)}
+.arq ul{margin:4px 0 0;padding-left:18px}
+.lm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-top:6px}
+.lm.done input[type=text]{text-decoration:line-through;color:var(--mute)}
+.ctr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ctr div{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:2px 2px 2px 12px}
+.ctr button{width:44px;height:44px;font-size:20px;font-weight:700}
+.ctr output{font-weight:700;min-width:18px;text-align:center}
+/* grupo e mesa */
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.mem{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(0,0,0,.2)}
+.mem h3{font-size:24px}.mem p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.mesa{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.sheet h3{font-size:26px}.sheet .who{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.mini div{font-size:13px;color:var(--mute)}.mini b{display:block;font-size:22px;color:var(--ink);font-family:"Cormorant Garamond",serif}
+.attrs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sheet ul{margin:4px 0;padding-left:18px;font-size:14px}
+.sheet .s{text-decoration:line-through;color:var(--mute)}
+.sheet h4{margin:10px 0 0;font-size:13px;color:var(--mute);font-weight:600}
+.empty{color:var(--mute);font-style:italic}
+/* bandeja de dados */
+.tray{position:fixed;left:0;right:0;bottom:0;background:rgba(20,21,22,.97);border-top:1px solid var(--line);box-shadow:0 -14px 40px rgba(0,0,0,.6);transform:translateY(105%);transition:transform .3s;z-index:30;max-height:84vh;overflow:auto}
+.tray.on{transform:none}
+.tray .in{max-width:760px;margin:auto;padding:16px max(4vw,16px) 24px}
+.th{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:42px;padding:4px 12px;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--bone);color:#18181a}
+.faces{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.face{width:54px;height:54px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:32px;animation:pop .4s}
+.face.s{background:var(--bone);color:#18181a}
+.face.one{border-color:var(--rust2);color:var(--rust2)}
+@keyframes pop{from{transform:rotate(-30deg) scale(.5);opacity:0}}
+.verdict{font-size:20px;font-weight:700}.verdict small{display:block;font-weight:400;font-size:15px;color:var(--mute)}
+.ok{color:var(--bone)}.bad{color:var(--rust2)}
+.log{font-size:13px;color:var(--mute);margin-top:10px}
+.fab{position:fixed;right:18px;bottom:20px;z-index:25;border-radius:28px;padding:10px 18px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:8px;align-items:center}
+.fab svg{width:20px;height:20px}
+/* ajustes */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal .card{max-width:440px;width:100%;background:#1b1c1d}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw{width:52px;height:30px;border-radius:15px;background:#3a3a3a;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#bbb;transition:transform .2s}
+.sw[aria-checked=true]{background:var(--rust)}.sw[aria-checked=true]::after{transform:translateX(22px);background:#f3eadb}
+input[type=range]{accent-color:var(--rust2);border:0}
+.spot{position:fixed;left:16px;bottom:20px;z-index:24;width:min(340px,calc(100vw - 150px));border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.spot iframe{display:block;width:100%;height:80px;border:0}
+@media(max-width:900px){.spot{bottom:84px;left:10px}}
+.av{border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;background:#2c2d2e;border:1px solid var(--line);font-family:'Cormorant Garamond',serif;color:var(--bone)}
+.who-b{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;max-width:200px}.who-b span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem{display:flex;gap:12px;align-items:center}
+.sh{display:flex;gap:12px;align-items:center;margin-bottom:8px}.sh .who{margin-bottom:0}
+.ent{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.pic{display:grid;justify-items:center;gap:6px;cursor:pointer}.pic small{color:var(--mute);font-size:13px}
+#ent .card{max-width:480px}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);background:var(--bone);color:#18181a;padding:10px 16px;border-radius:8px;z-index:60;transition:transform .3s;font-size:15px;max-width:90vw;font-weight:600}
+.toast.on{transform:translate(-50%,0)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:900px){
+ .pane{grid-template-columns:minmax(0,1fr)}
+ .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+ .tabs .in{padding:0;justify-content:space-around;gap:0}
+ .tabs a{flex:1;flex-direction:column;gap:2px;padding:8px 2px;font-size:12px;border-bottom:0;border-top:2px solid transparent;justify-content:center}
+ .tabs a[aria-current=page]{border-top-color:var(--rust2)}
+ .fab{bottom:84px;right:14px}
+ .tray{bottom:0}
+ .brand small{font-size:16px}
+}
+@media(max-width:560px){.who-b span:last-child{display:none}.who-b{padding:6px}.tools{gap:6px}.per{grid-template-columns:minmax(0,1fr)}.f2{grid-template-columns:minmax(0,1fr)}.card{padding:16px}.top{padding-top:12px}.sign{width:96px}.tools{width:100%}.tools select{flex:1;max-width:none}.status{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"><div class="fog"></div><div class="fog b"></div><canvas id="ash"></canvas><div class="fog c"></div></div>
+<div class="grain" aria-hidden="true"></div><div class="fogtop" aria-hidden="true"></div>
+<header class="top">
+ <div class="brand">
+  <svg class="sign" viewBox="0 0 200 120" aria-hidden="true">
+   <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5547"/><stop offset="1" stop-color="#22322a"/></linearGradient>
+   <linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#9a9e9c" stop-opacity="0"/><stop offset="1" stop-color="#9a9e9c" stop-opacity=".75"/></linearGradient></defs>
+   <rect x="62" y="70" width="6" height="50" fill="#3a3632"/><rect x="132" y="70" width="6" height="50" fill="#3a3632"/>
+   <rect x="8" y="6" width="184" height="78" rx="7" fill="url(#sg)" stroke="#c9c3b2" stroke-opacity=".7" stroke-width="2.5"/>
+   <text x="100" y="32" text-anchor="middle" fill="#d9d1bf" font-family="Source Sans 3,sans-serif" font-size="13" letter-spacing="2">BEM-VINDO A</text>
+   <text x="100" y="62" text-anchor="middle" fill="#e6dfcd" font-family="Cormorant Garamond,serif" font-size="30" font-weight="600">Fallow Creek</text>
+   <path d="M150 12 l14 0 l-5 10z M20 70 l9 -3 l2 8z" fill="#7a3a28" opacity=".7"/>
+   <rect x="0" y="0" width="200" height="120" fill="url(#sf)"/>
+  </svg>
+  <div><h1>Ficha de personagem</h1><small>BR-135 · a cidade não estava abandonada</small></div>
+ </div>
+ <div class="tools">
+  <select id="who" aria-label="Escolher personagem"></select>
+  <button class="btn" data-act="novo" id="bNovo">+ Nova</button>
+  <button class="btn ghost" data-act="del" id="bDel">Excluir</button>
+  <button class="btn ghost who-b" data-act="perfil" id="bPerfil">Entrar</button>
+  <button class="ico" data-act="som" id="bSom" aria-label="Ligar ou desligar o som"></button>
+  <button class="ico" data-act="cfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <div class="status" id="status">Carregando…</div>
+ </div>
+</header>
+<nav class="tabs" aria-label="Seções"><div class="in" id="tabs"></div></nav>
+<main id="app"></main>
+<button class="btn fab" data-act="livreRoll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Rolar</button>
+<section class="tray" id="tray" aria-live="polite"><div class="in" id="trayIn"></div></section>
+<div class="modal" id="ent" role="dialog" aria-modal="true" aria-label="Entrar"><div class="card" id="entIn"></div></div>
+<div class="modal" id="cfg" role="dialog" aria-modal="true" aria-label="Ajustes"><div class="card" id="cfgIn"></div></div>
+<div class="spot" id="spot" hidden></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPOTIFY='https://open.spotify.com/track/2HJH2HCNsNDntTQXeCYypU';
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ===== regras do jogo =====
+const ATR=[['corpo','Corpo','força, fôlego, aguentar'],['agil','Agilidade','mãos, reflexo, silêncio, dirigir'],['mente','Mente','pensar, lembrar, consertar'],['sent','Sentidos','ver, ouvir, pressentir'],['pres','Presença','conversar, coragem, liderar']];
+const AN=Object.fromEntries(ATR.map(a=>[a[0],a[1]]));
+const PER=[['atletismo','Atletismo','corpo'],['briga','Briga','corpo'],['aguentar','Aguentar','corpo'],['furt','Furtividade','agil'],['maos','Mãos Leves','agil'],['direcao','Direção','agil'],['invest','Investigação','mente'],['saberes','Saberes','mente'],['medicina','Medicina','mente'],['oficio','Ofício','mente'],['atencao','Atenção','sent'],['mato','Mato','sent'],['conversa','Conversa','pres'],['coragem','Coragem','pres']];
+const PN=Object.fromEntries(PER.map(p=>[p[0],p[1]]));
+const ARQ={
+radialista:{n:'Radialista',req:a=>a.pres>=2,reqT:'Presença 2',per:['conversa','oficio'],nota:{oficio:'rádio e eletrônica'},
+ bonus:'Voz da Madrugada: uma vez por cena, quando você fala com alguém assustado, ele recupera 1 PD. Faz qualquer rádio da cidade pegar sinal com Ofício (dif. 1).',
+ fraq:['Fala demais: em furtividade, uma Complicação sua sobe a Exposição em +3 (em vez de +2).','Ouvido aberto: 1× por sessão o mestre faz seu rádio captar algo. Teste de Medo Inquietante, sem escolha.'],
+ eq:['Celular','Carregador portátil','Gravador digital com microfone','Fone de ouvido','Receptor AM velho (a pilha)','Caderninho de pedidos','Caixa de fósforos']},
+fotografo:{n:'Fotógrafo',req:a=>a.sent>=2,reqT:'Sentidos 2',per:['atencao','oficio'],nota:{oficio:'fotografia e revelação'},
+ bonus:'Olho de Lente: quando você fotografa um lugar, o mestre diz uma coisa estranha que aparece na foto. Fotos de filme reveladas mostram ainda mais.',
+ fraq:['Pela lente: ao ver algo horrível, precisa fotografar ou perde 1 PD. Flash no escuro: Exposição de todos +1.'],
+ eq:['Celular','Câmera digital com flash','Câmera de filme (1 rolo, 24 poses)','Kit de revelação portátil',"Mochila à prova d'água",'Canivete','Isqueiro']},
+professora:{n:'Professora substituta',req:a=>a.mente>=2,reqT:'Mente 2',per:['invest','saberes'],spec:'invest',nota:{saberes:'história e educação'},noTrain:['briga','atletismo'],
+ bonus:'Caderno de Chamada: 1× por sessão, pergunte ao mestre o nome e uma informação de um morador que você já viu. Crianças da cidade confiam em você.',
+ fraq:['Nunca brigou: Briga e Atletismo não podem ser treinadas na criação. Na perseguição, começa 1 casa mais perto do caçador.','Responsável: se alguém indefeso estiver em perigo na sua frente, precisa ajudar. Se não: Teste de Medo Assustador.'],
+ eq:['Celular','Pasta com a carta de contratação','Diário de classe','Giz','Garrafa térmica de café','Guarda-chuva preto','Lanterna','Apito']},
+caminhoneiro:{n:'Caminhoneiro',req:a=>a.corpo>=2,reqT:'Corpo 2',per:['direcao','oficio'],spec:'direcao',nota:{oficio:'mecânica'},pv:3,pen:{furt:-1,maos:-1},rec:{comb:1},
+ bonus:'Couro Grosso: +3 PV (já somado). Conserta qualquer veículo da cidade com uma cena e Ofício dif. 2 (para os outros é 3), se tiver peças.',
+ fraq:['Grandão e pesado: -1 dado em Furtividade e Mãos Leves, sempre (já descontado).','A garrafa: sem um gole por sessão, começa a cena seguinte com -2 PD. Bebeu numa cena tensa: -1 dado em Atenção nela.'],
+ eq:['Celular com GPS','Rádio PX','Caixa de ferramentas','Pé de cabra','Lanterna grande','Galão de diesel','2 sinalizadores','Garrafa de cachaça']},
+enfermeira:{n:'Enfermeira',req:a=>a.mente>=2||a.pres>=2,reqT:'Mente 2 ou Presença 2',per:['medicina','aguentar'],spec:'medicina',rec:{comb:1},
+ bonus:'Mão Firme: quando você trata alguém (uma cena, kit de primeiros socorros), ele recupera 1d3+1 PV. 1× por sessão tira alguém do pânico sem teste.',
+ fraq:['Ninguém fica para trás: colega Caído e você não socorre? Teste de Medo Aterrorizante. Não pode Despistar com alguém nas casas 0 ou 1.','Plantão sem fim: no descanso curto recupera só 1 PD (não 1d3).'],
+ eq:['Celular','Maleta de primeiros socorros (5 usos)','Frasco de álcool','Lanterna de bolso','Calmantes (3 doses)','Relógio de pulso','Crachá do hospital']},
+investigador:{n:'Investigador de seguros',req:a=>a.mente>=2&&a.sent>=2,reqT:'Mente 2 e Sentidos 2',per:['invest','conversa'],nota:{conversa:'interrogatório'},rec:{mun:6},
+ bonus:'Faro de Polícia: quando um morador mente para você, o mestre avisa que "tem algo errado na resposta". Você carrega um revólver.',
+ fraq:['Cético: o primeiro Teste de Medo contra cada tipo de coisa estranha é um nível mais difícil.','Seis balas: sem munição extra; os outros rolam -1 dado com o revólver. Cigarro aceso: -1 dado em Furtividade.'],
+ eq:['Celular','Revólver .38 (6 balas)','Distintivo velho da polícia','Pasta com a apólice','Bloco de notas','Cigarro e isqueiro','Lanterna','Algemas']},
+estudante:{n:'Estudante de folclore',req:a=>a.mente>=2,reqT:'Mente 2',per:['saberes','mato'],spec:'saberes',nota:{saberes:'folclore e símbolos'},pv:-2,corpoMax:2,
+ bonus:'Já Li Sobre Isso: ao ver símbolo, objeto antigo ou costume estranho da serra, Saberes (dif. 1) e o mestre diz o que significa. -1 de Alerta uma vez por cena.',
+ fraq:['Curiosa demais: precisa examinar coisas estranhas. Se o grupo impedir, perde 1 PD.','Frágil: -2 PV máximo (já descontado). Corpo no máximo 2 na criação.'],
+ eq:['Celular','Caderno de campo','Gravador pequeno','Livro "Tradições da Serra"','Câmera instantânea (6 fotos)','Mochila','Capa de chuva','Fósforos','Amuleto de chifre de cervo']},
+seminarista:{n:'Seminarista',req:a=>a.pres>=2,reqT:'Presença 2',per:['coragem','saberes'],nota:{saberes:'religião e latim'},pd:2,
+ bonus:'Rezar no Escuro: 1× por cena, reze em voz alta enquanto alguém faz um Teste de Medo: ele ganha +1 dado. +2 PD máximo (já somado).',
+ fraq:['Crise de fé: quando falha num Teste de Medo, perde +1 PD extra.','Voto: nunca usa arma de fogo. Se usar, perde Rezar no Escuro até o fim da sessão.'],
+ eq:['Celular','Bíblia de bolso','Terço de madeira','Vela grossa e fósforos','Garrafa de água benta','Lanterna','Chave da igreja matriz','Carta da diocese']}};
+const blank=()=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:'',arq:'',idade:'',origem:'',motivo:'',jogador:'',
+ attr:{corpo:1,agil:1,mente:1,sent:1,pres:1},per:{},oficio:'',pv:null,pd:null,caido:[false,false,false],
+ lemb:[{t:'',r:false},{t:'',r:false},{t:'',r:false}],equip:['','','','','',''],marcas:['','',''],rec:{pilhas:0,fos:0,comb:0,mun:0},notas:'',marcos:'',livre:false});
+function fixC(c){const b=blank();if(!c||typeof c!=='object')return b;for(const k in b)if(c[k]===undefined||c[k]===null&&k!=='pv'&&k!=='pd')c[k]=b[k];
+ if(typeof c.attr!=='object')c.attr=b.attr;for(const k in b.attr)c.attr[k]=Math.max(1,Math.min(4,+c.attr[k]||1));
+ if(typeof c.per!=='object')c.per={};if(typeof c.rec!=='object')c.rec=b.rec;for(const k in b.rec)c.rec[k]=+c.rec[k]||0;
+ for(const k of['caido','lemb','equip','marcas'])if(!Array.isArray(c[k]))c[k]=b[k];return c}
+function fixS(s){if(!s||!Array.isArray(s.chars)||!s.chars.length){const c=blank();s={chars:[c],cur:c.id,at:0}}s.chars=s.chars.map(fixC);if(!s.chars.some(c=>c.id===s.cur))s.cur=s.chars[0].id;s.at=+s.at||0;return s}
+const lvl=(c,k)=>{const a=ARQ[c.arq];const v=+c.per[k]||0;return a&&a.per.includes(k)?Math.max(1,v):v};
+const pen=(c,k)=>(ARQ[c.arq]?.pen?.[k])||0;
+const dice=(c,k)=>{const p=PER.find(x=>x[0]===k);return c.attr[p[2]]+lvl(c,k)+pen(c,k)};
+const pool=c=>5-Object.values(c.attr).reduce((s,v)=>s+v-1,0);
+const freeUsed=c=>PER.filter(p=>!(ARQ[c.arq]?.per||[]).includes(p[0])&&lvl(c,p[0])>=1).length;
+const pvMax=c=>6+c.attr.corpo*3+(ARQ[c.arq]?.pv||0);
+const pdMax=c=>4+(c.attr.mente+c.attr.pres)*2+(ARQ[c.arq]?.pd||0);
+const cur=(c,k)=>{const m=k==='pv'?pvMax(c):pdMax(c);return c[k]==null?m:Math.max(0,Math.min(+c[k],m))};
+const attrMax=(c,k)=>c.livre?4:(k==='corpo'&&ARQ[c.arq]?.corpoMax)||3;
+
+// ===== estado =====
+const KEY='fallowcreek.fichas.v1';
+let own=fixS(LS.get(KEY,null));
+let ctx={S:own,gm:null};          // gm = id do jogador quando o mestre edita
+let role='loading';               // loading | player | local | mestre
+let DB=null,uid=null,mesa=[],grupo=[],tab=location.hash.slice(1)||'ficha';
+const C=()=>ctx.S.chars.find(c=>c.id===ctx.S.cur)||ctx.S.chars[0];
+const A=()=>ARQ[C().arq]||null;
+const status=t=>$('#status').textContent=t;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
+const typing=()=>{const a=document.activeElement;return a&&((a.tagName==='INPUT'&&a.type!=='checkbox'&&a.type!=='range')||a.tagName==='TEXTAREA')};
+
+// ===== abas =====
+const IC={ficha:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>',pericias:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',bolsa:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',diario:'<path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/>',grupo:'<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3 19c1-3.5 3.5-5 6-5s5 1.5 6 5M15 15c2.5-.5 5 .8 6 3.5"/>'};
+function tabsR(){const T=[['ficha','Ficha'],['pericias','Perícias'],['bolsa','Bolsa'],['diario','Diário'],['grupo',role==='mestre'?'Mesa':'Grupo']];
+ if(!T.some(t=>t[0]===tab))tab='ficha';
+ $('#tabs').innerHTML=T.map(([k,n])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${n}</a>`).join('');
+ document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===tab))}
+addEventListener('hashchange',()=>{tab=location.hash.slice(1)||'ficha';tabsR();if(innerWidth<900)scrollTo({top:0})});
+
+// ===== desenho da ficha =====
+function picker(){$('#who').innerHTML=ctx.S.chars.map(c=>`<option value="${esc(c.id)}"${c.id===ctx.S.cur?' selected':''}>${esc(c.nome||'Sem nome')}${ARQ[c.arq]?' · '+esc(ARQ[c.arq].n):''}</option>`).join('');
+ $('#bNovo').hidden=$('#bDel').hidden=!!ctx.gm}
+function render(){
+ const c=C(),a=A(),pl=pool(c),fu=freeUsed(c);
+ const inp=(f,l,ph='')=>`<div><label class="l" for="f-${f}">${l}</label><input id="f-${f}" data-f="${f}" value="${esc(c[f])}" placeholder="${ph}"></div>`;
+ const chips=[];if(!c.livre){chips.push(`<span class="chip${pl<0?' warn':''}">${pl>0?`Faltam ${pl} ponto${pl>1?'s':''}`:pl===0?'Pontos distribuídos ✓':'Pontos demais'}</span>`);if(a&&!a.req(c.attr))chips.push(`<span class="chip warn">${esc(a.n)} precisa de ${esc(a.reqT)}</span>`)}
+ const pchip=c.livre?'':`<span class="chip${fu>4?' warn':''}">${fu<4?`Escolha mais ${4-fu} treinada${4-fu>1?'s':''}`:fu===4?'4 treinadas escolhidas ✓':'Treinadas demais'}</span>`;
+ const meter=(k,lbl,mx,fm)=>{const v=cur(c,k);return `<div class="meter ${k}"><b>${lbl}</b><div class="num">${v}<span>/ ${mx}</span></div><div class="bar"><i style="width:${mx?Math.min(100,v/mx*100):0}%"></i></div><div class="pm"><button data-act="dn" data-k="${k}" aria-label="Diminuir ${lbl}">−</button><button data-act="up" data-k="${k}" aria-label="Aumentar ${lbl}">+</button></div><div class="formula">${fm}</div></div>`};
+ const bon=a?.pv?` ${a.pv>0?'+':'−'} ${Math.abs(a.pv)}`:'',bonD=a?.pd?` + ${a.pd}`:'';
+ const gmBan=ctx.gm?`<div class="banner"><span>Você está editando a ficha de <b>${esc(c.jogador||'um jogador')}</b>. Tudo que mudar vai direto para a conta dele.</span><button class="btn" data-act="sairGM">Voltar à mesa</button></div>`:'';
+ const dieSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>';
+ $('#app').innerHTML=`
+ <section class="pane" data-p="ficha">${gmBan}
+  <div class="col"><div class="card"><h2>Quem é você</h2>
+   ${inp('nome','Nome','Nome do personagem')}
+   <div><label class="l" for="f-arq">Arquétipo</label><select id="f-arq" data-f="arq"><option value="">Escolha…</option>${Object.entries(ARQ).map(([k,v])=>`<option value="${k}"${c.arq===k?' selected':''}>${v.n}</option>`).join('')}</select></div>
+   <div class="f2">${inp('idade','Idade')}${inp('jogador','Jogador','Seu nome')}</div>
+   ${inp('origem','De onde veio')}${inp('motivo','Por que está aqui')}</div>
+   <div class="card"><h2>Recursos</h2>
+   <div class="res">${meter('pv','PV · Vida',pvMax(c),`6 + Corpo ${c.attr.corpo} × 3${bon}`)}${meter('pd','PD · Determinação',pdMax(c),`4 + (Mente ${c.attr.mente} + Presença ${c.attr.pres}) × 2${bonD}`)}</div>
+   <div class="checks">Caído, falhas: ${c.caido.map((v,i)=>`<input type="checkbox" data-f="caido.${i}" ${v?'checked':''} aria-label="Falha ${i+1}">`).join('')}<span class="legend" style="margin:0">3 falhas = morte</span></div></div></div>
+  <div class="col">${a?`<div class="card arq"><h2>${esc(a.n)}</h2><p><b>Pré-requisito:</b> ${esc(a.reqT)}</p>
+   <h3>Bônus</h3><p>${esc(a.bonus)}</p><h3>Fraquezas</h3><ul>${a.fraq.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+   <h3>Equipamento inicial</h3><p>${a.eq.map(esc).join(' · ')}</p></div>`:`<div class="card"><h2>Escolha um arquétipo</h2><p class="legend">O bônus, as fraquezas e o equipamento aparecem aqui. As perícias do arquétipo são marcadas sozinhas.</p></div>`}</div>
+ </section>
+ <section class="pane" data-p="pericias">${gmBan}
+  <div class="card"><h2>Atributos</h2><div class="pool">${chips.join('')}</div>
+   ${ATR.map(([k,n,d])=>`<div class="attr"><div><strong>${n}</strong><small>${d}</small></div><div class="step">
+    <button data-act="adn" data-k="${k}" ${c.attr[k]<=1?'disabled':''} aria-label="Diminuir ${n}">−</button><output>${c.attr[k]}</output>
+    <button data-act="aup" data-k="${k}" ${c.attr[k]>=attrMax(c,k)||(!c.livre&&pl<=0)?'disabled':''} aria-label="Aumentar ${n}">+</button>
+    <button class="roll" data-act="rollA" data-k="${k}" aria-label="Rolar ${n}">${dieSvg}</button></div></div>`).join('')}
+   <p class="legend">Todo mundo começa com 1 e distribui +5 pontos. Ninguém passa de 3 na criação.</p>
+   <label class="checks" style="font-size:14px;color:var(--mute)"><input type="checkbox" data-f="livre" ${c.livre?'checked':''}> Modo evolução: libera os limites da criação</label></div>
+  <div class="card"><h2>Perícias</h2><div class="pool">${pchip}</div>
+   <div class="per">${PER.map(([k,n,at])=>{const l=lvl(c,k),ar=a?.per.includes(k),nt=a?.nota?.[k],d=Math.max(0,dice(c,k));
+    const sub=k==='oficio'?`<small>${AN[at]}</small><input data-f="oficio" value="${esc(c.oficio)}" placeholder="qual área?" aria-label="Área do Ofício">`:`<small>${AN[at]}${nt?' · '+esc(nt):''}</small>`;
+    return `<div class="sk"><button class="dot" data-l="${l}" data-act="cyc" data-k="${k}" aria-label="${n}: ${['sem treino','treinada','especialista'][l]}"><i></i></button>
+    <div class="nm">${n}${ar?'<span class="tag">arquétipo</span>':''}${sub}</div>
+    <button class="dice" data-act="rollP" data-k="${k}" aria-label="Rolar ${n}">${d} <small>${d===1?'dado':'dados'}</small></button></div>`}).join('')}</div>
+   <p class="legend">○ sem treino · ◉ treinada +1 dado · ● especialista +2. Toque no círculo para marcar; toque nos dados para rolar.</p></div>
+ </section>
+ <section class="pane" data-p="bolsa">${gmBan}
+  <div class="card"><h2>Equipamento <span class="legend">até 6</span></h2>${c.equip.map((e,i)=>`<input data-f="equip.${i}" value="${esc(e)}" placeholder="${i+1}." aria-label="Item ${i+1}" style="margin-top:4px">`).join('')}
+   ${a?'<button class="btn ghost" style="margin-top:14px" data-act="fillEq">Puxar do arquétipo</button>':''}</div>
+  <div class="col"><div class="card"><h2>Suprimentos</h2><div class="ctr">${[['pilhas','Pilhas'],['fos','Fósforos'],['comb','Combustível'],['mun','Munição']].map(([k,l])=>`<div>${l}<span style="display:flex;align-items:center"><button data-act="rdn" data-k="${k}" aria-label="Menos ${l}">−</button><output>${c.rec[k]}</output><button data-act="rup" data-k="${k}" aria-label="Mais ${l}">+</button></span></div>`).join('')}</div>
+   <p class="legend">Pilhas acabam. Fósforos molham. Cuide deles.</p></div>
+  <div class="card"><h2>Lembranças</h2><p class="legend" style="margin:0">Risque quando der a uma Chama.</p>
+   ${c.lemb.map((m,i)=>`<div class="lm${m.r?' done':''}"><input type="checkbox" data-f="lemb.${i}.r" ${m.r?'checked':''} aria-label="Riscar lembrança ${i+1}"><input type="text" data-f="lemb.${i}.t" value="${esc(m.t)}" placeholder="Uma coisa boa e concreta"></div>`).join('')}</div>
+  <div class="card"><h2>Marcas</h2>${c.marcas.map((e,i)=>`<input data-f="marcas.${i}" value="${esc(e)}" placeholder="${i+1}. um medo ou mania" aria-label="Marca ${i+1}" style="margin-top:4px">`).join('')}<p class="legend">Três Marcas: você não volta mais.</p></div></div>
+ </section>
+ <section class="pane" data-p="diario">${gmBan}
+  <div class="card"><h2>Pistas e anotações</h2><textarea data-f="notas" aria-label="Pistas e anotações" placeholder="O que vocês descobriram…" style="min-height:260px">${esc(c.notas)}</textarea>
+   <label class="l" for="f-marcos">Marcos de avanço</label><input id="f-marcos" data-f="marcos" value="${esc(c.marcos)}"></div>
+  <div class="card"><h2>Cópia de segurança</h2>
+   <p class="legend" style="margin-top:0">Guarde o código da ficha num lugar seguro. Para abrir uma ficha a partir de um código, cole e importe.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="copy">Copiar código</button><button class="btn ghost" data-act="imp">Importar</button></div>
+   <textarea id="code" aria-label="Código da ficha" placeholder="Cole aqui um código de ficha" style="margin-top:10px;min-height:80px"></textarea></div>
+ </section>
+ <section class="pane" data-p="grupo" id="gp"></section>`;
+ picker();grupoR();tabsR();
+}
+
+// ===== grupo / mesa =====
+// ===== configuração do Firebase (o mestre cola aqui) =====
+const FB_CONFIG={apiKey:"AIzaSyA8YdNtyy06DupNiEo5nuQj4CmRk7S7U7U",authDomain:"fallow-creek.firebaseapp.com",projectId:"fallow-creek",storageBucket:"fallow-creek.firebasestorage.app",messagingSenderId:"420887898295",appId:"1:420887898295:web:cefcea25535a81998d8532"};
+const MESTRE_EMAIL="ailsonailson80912@gmail.com";
+const FBV='10.12.2';
+const semConfig=!FB_CONFIG.apiKey||FB_CONFIG.apiKey.startsWith('COLE');
+let FA=null,AUTH=null,me=null,unsubs=[];
+let perfil=LS.get('fc.perfil',null);
+const fotoOk=f=>typeof f==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f)&&f.length<400000;
+const avatar=(foto,nome,sz=44)=>fotoOk(foto)?`<img class="av" src="${foto}" alt="" style="width:${sz}px;height:${sz}px">`:`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${sz*.42}px">${esc((nome||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
+function authR(){const b=$('#bPerfil');if(!b)return;b.innerHTML=perfil?`${avatar(perfil.foto,perfil.nome,32)}<span>${esc(perfil.nome)}</span>`:'Entrar';
+ b.setAttribute('aria-label','Seu perfil'+(perfil?': '+perfil.nome:''))}
+function grupoR(){const g=$('#gp');if(!g)return;let h='';
+ if(role==='mestre'){
+  h=`<div class="card wide"><h2>Mesa do mestre</h2><p class="legend" style="margin-top:0">Só você vê estas fichas. Elas se atualizam sozinhas enquanto os jogadores mexem. Toque em Editar para mudar a ficha de alguém.</p></div>
+  <div class="wide mesa">${mesa.length?mesa.flatMap(m=>m.S.chars.map(c=>sheetCard(m,c,m.S.cur===c.id))).join(''):'<p class="empty">Ninguém salvou ficha ainda. Quando os jogadores entrarem com nome e foto, as fichas aparecem aqui.</p>'}</div>`;
+ }else{
+  const txt=role==='player'?`<p class="legend" style="margin-top:0">Sua ficha fica guardada na nuvem e o mestre consegue ver e ajustar. Ninguém do grupo vê a sua ficha.</p>`:
+   role==='local'?`<div class="banner" style="margin-bottom:12px"><span>${semConfig?'O mestre ainda não ligou o salvamento na nuvem deste site.':'Sem conexão com a nuvem agora.'} Por enquanto a ficha fica salva só neste aparelho.</span></div>`:'<p class="legend">Conectando…</p>';
+  h=`<div class="card wide"><h2>O grupo</h2>${txt}
+   <div class="members">${grupo.length?grupo.map(m=>`<div class="mem">${avatar(m.foto,m.conta,56)}<div><h3>${esc(m.conta||'Sem nome')}</h3><p>${esc(m.nome||'Sem personagem')}${ARQ[m.arq]?' · '+esc(ARQ[m.arq].n):''}</p></div></div>`).join(''):(role==='player'?'<p class="empty">Ninguém chegou à cidade ainda.</p>':'')}</div></div>`;
+ }
+ g.innerHTML=h;g.classList.toggle('on',tab==='grupo')}
+function sheetCard(m,c,ativa){const a=ARQ[c.arq];const tr=PER.filter(p=>lvl(c,p[0])>=1);
+ const pv=cur(c,'pv'),pd=cur(c,'pd');
+ return `<article class="card sheet"><div class="sh">${avatar(m.foto,m.conta,52)}<div><h3>${esc(c.nome||'Sem nome')}</h3><p class="who">${esc(a?.n||'Sem arquétipo')} · ${esc(m.conta||c.jogador||'')}${ativa?'':' · ficha reserva'}</p></div></div>
+  <div class="mini"><div>PV<b>${pv} / ${pvMax(c)}</b><div class="bar"><i style="width:${pv/pvMax(c)*100}%"></i></div></div><div>PD<b>${pd} / ${pdMax(c)}</b><div class="bar" ><i style="width:${pd/pdMax(c)*100}%;background:var(--rust2)"></i></div></div></div>
+  <div class="attrs">${ATR.map(([k,n])=>`<span class="chip">${n} ${c.attr[k]}</span>`).join('')}</div>
+  <h4>Perícias</h4><ul>${tr.map(p=>`<li>${PN[p[0]]}${p[0]==='oficio'&&c.oficio?' ('+esc(c.oficio)+')':''}${lvl(c,p[0])>1?' ●':''}: ${Math.max(0,dice(c,p[0]))} dados</li>`).join('')||'<li class="empty">nenhuma</li>'}</ul>
+  <h4>Lembranças</h4><ul>${c.lemb.filter(l=>l.t).map(l=>`<li class="${l.r?'s':''}">${esc(l.t)}</li>`).join('')||'<li class="empty">nenhuma</li>'}</ul>
+  <h4>Marcas</h4><ul>${c.marcas.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="empty">nenhuma</li>'}</ul>
+  <h4>Equipamento</h4><ul>${c.equip.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="empty">nada</li>'}</ul>
+  ${c.notas?`<details><summary>Anotações</summary><p style="white-space:pre-wrap;font-size:14px">${esc(c.notas)}</p></details>`:''}
+  <button class="btn" style="margin-top:12px;width:100%" data-act="gm" data-k="${esc(m.id)}" data-c="${esc(c.id)}">Editar ficha</button></article>`}
+
+// ===== salvar =====
+let tmr,chain=Promise.resolve(),lastSum={};
+const sumOf=S=>{const c=S.chars.find(x=>x.id===S.cur)||S.chars[0];return {nome:c.nome,arq:c.arq}};
+function save(){ctx.S.at=Date.now();if(!ctx.gm)LS.set(KEY,own);status('Salvando…');clearTimeout(tmr);tmr=setTimeout(flush,700)}
+function flush(){const S=ctx.S,target=ctx.gm||(role==='player'||role==='mestre'?uid:null);
+ if(!target){status('Salvo só neste aparelho');return}
+ const m=ctx.gm?mesa.find(x=>x.id===ctx.gm):null;
+ const conta=m?m.conta:(perfil?.nome||''),foto=m?m.foto:(fotoOk(perfil?.foto)?perfil.foto:'');
+ const body={json:JSON.stringify(S),at:S.at,conta,foto},sum={...sumOf(S),conta,foto},sk=JSON.stringify(sum).length+JSON.stringify(sumOf(S))+conta;
+ chain=chain.then(async()=>{await DB.doc('fichas/'+target).set(body);
+  if(!(role==='mestre'&&target===uid)&&lastSum[target]!==sk){await DB.doc('grupo/'+target).set({...sum,at:S.at});lastSum[target]=sk}
+  status(ctx.gm?'Salvo na ficha do jogador ✓':'Salvo na nuvem ✓')}).catch(e=>{
+  if(e&&e.code==='unavailable'){setTimeout(flush,2000+Math.random()*1000);return}
+  if(ctx.gm){toast('Não deu para salvar na ficha do jogador');status('Erro ao salvar');return}
+  status('Erro ao salvar na nuvem; salvo neste aparelho')})}
+
+function subscribe(){let first=true;
+ unsubs.push(DB.doc('fichas/'+uid).onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;const v=s.exists?s.data():null;
+  if(v&&typeof v.json==='string'&&+v.at>own.at){try{const p=fixS(JSON.parse(v.json));if(!(typing()&&!first)){own=p;LS.set(KEY,own);if(!ctx.gm){ctx.S=own;render();if(!first)toast('Sua ficha foi atualizada pelo mestre')}}}catch(e){}}
+  if(first&&!s.metadata.fromCache){first=false;if(!v||own.at>+v.at){if(!ctx.gm)flush()}else if(!ctx.gm)status('Salvo na nuvem ✓')}
+ },()=>status('Sem acesso à nuvem; salvo neste aparelho')));
+ if(role==='mestre'){unsubs.push(DB.collection('fichas').onSnapshot(q=>{mesa=q.docs.filter(x=>x.id!==uid).map(x=>{const d=x.data()||{};let S;try{S=fixS(JSON.parse(d.json))}catch(e){S=fixS(null)}return{id:x.id,S,at:+d.at||0,conta:String(d.conta||''),foto:fotoOk(d.foto)?d.foto:''}}).sort((a,b)=>b.at-a.at);
+   if(ctx.gm){const m=mesa.find(x=>x.id===ctx.gm);if(m&&m.at>ctx.S.at&&!typing()){const keep=ctx.S.cur;ctx.S=m.S;if(m.S.chars.some(c=>c.id===keep))ctx.S.cur=keep;render()}}
+   grupoR()},()=>toast('Confira as regras do Firestore: a mesa não conseguiu ler as fichas')))}
+ else unsubs.push(DB.collection('grupo').onSnapshot(q=>{grupo=q.docs.map(x=>({id:x.id,...x.data()}));grupoR()},()=>{}))}
+
+async function boot(){
+ const local=()=>{role='local';status('Salvo só neste aparelho');authR();grupoR();tabsR()};
+ if(!perfil)entradaR();
+ if(semConfig)return local();
+ try{const base='https://www.gstatic.com/firebasejs/'+FBV+'/';
+  const [F1,F2,F3]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+  const app=F1.initializeApp(FB_CONFIG);FA=F2;AUTH=F2.getAuth(app);const fs=F3.getFirestore(app);
+  const wrap=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
+  DB={doc:p=>{const r=F3.doc(fs,p);return{set:d=>F3.setDoc(r,d),onSnapshot:(n,e)=>F3.onSnapshot(r,s=>n(wrap(s)),e)}},
+      collection:p=>({onSnapshot:(n,e)=>F3.onSnapshot(F3.collection(fs,p),q=>n({docs:q.docs.map(wrap)}),e)})};
+  F2.onAuthStateChanged(AUTH,u=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];me=u;mesa=[];grupo=[];lastSum={};if(ctx.gm)ctx={S:own,gm:null};
+   if(!u){uid=null;local();render();if(perfil)entrarAnon();return}
+   uid=u.uid;role=!u.isAnonymous&&(u.email||'').toLowerCase()===MESTRE_EMAIL.toLowerCase()?'mestre':'player';
+   if(!u.isAnonymous&&role!=='mestre'){toast('Esse e-mail não é o do mestre');FA.signOut(AUTH);return}
+   render();authR();subscribe()});
+ }catch(e){local()}}
+function entrarAnon(){if(FA&&!me)FA.signInAnonymously(AUTH).catch(e=>{status('Salvo só neste aparelho');toast('Não deu para conectar: '+(e.code||'erro'))})}
+async function mestreLogin(){if(!FA){toast('O site ainda não foi ligado à nuvem');return}
+ if(role==='mestre'){await FA.signOut(AUTH);toast('Você saiu do modo mestre');return}
+ const pr=new FA.GoogleAuthProvider();
+ try{await FA.signInWithPopup(AUTH,pr)}catch(e){if(e&&/popup|operation-not-supported/.test(e.code||''))FA.signInWithRedirect(AUTH,pr);else if(e&&e.code!=='auth/cancelled-popup-request'&&e.code!=='auth/popup-closed-by-user')toast('Não deu para entrar: '+(e.code||'erro'))}}
+
+// ===== entrada: nome e foto =====
+let fotoTmp=null;
+function entradaR(){fotoTmp=perfil?.foto||null;$('#entIn').innerHTML=`<h2>${perfil?'Seu perfil':'Antes de subir a serra'}</h2>
+ <p class="legend" style="margin-top:0">${perfil?'Mude seu nome ou sua foto.':'Diga quem é você. O grupo vai ver seu nome e sua foto; a ficha, só você e o mestre.'}</p>
+ <div class="ent"><label class="pic" for="fotoIn" aria-label="Escolher foto"><span id="picV">${avatar(fotoTmp,perfil?.nome,112)}</span><small>Escolher foto</small></label>
+ <input type="file" id="fotoIn" accept="image/*" hidden>
+ <div style="flex:1"><label class="l" for="nomeIn">Seu nome</label><input id="nomeIn" maxlength="40" value="${esc(perfil?.nome||'')}" placeholder="Como o grupo te chama" autocomplete="nickname"></div></div>
+ <button class="btn rust" data-act="entrar" style="width:100%;margin-top:18px;font-size:18px">${perfil?'Salvar':'Entrar na cidade'}</button>
+ ${perfil?'<button class="btn ghost" data-act="entx" style="width:100%;margin-top:8px">Cancelar</button>':''}`;
+ $('#ent').classList.add('on');if(!perfil)setTimeout(()=>$('#nomeIn')?.focus(),200)}
+function lerFoto(file){if(!file||!/^image\//.test(file.type)){toast('Escolha uma imagem');return}
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{const S=256,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),m=Math.min(img.width,img.height);
+  g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);fotoTmp=cv.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);$('#picV').innerHTML=avatar(fotoTmp,'',112)};
+ img.onerror=()=>{toast('Não deu para abrir essa imagem');URL.revokeObjectURL(url)};img.src=url}
+function entrar(){const nome=($('#nomeIn').value||'').trim();if(!nome){toast('Escreva seu nome');$('#nomeIn').focus();return}
+ const novo=!perfil;perfil={nome:nome.slice(0,40),foto:fotoOk(fotoTmp)?fotoTmp:''};LS.set('fc.perfil',perfil);
+ for(const c of own.chars)if(!c.jogador)c.jogador=perfil.nome;
+ $('#ent').classList.remove('on');authR();lastSum={};save();render();
+ if(novo){toast('Bem-vindo a Fallow Creek, '+perfil.nome);entrarAnon()}else toast('Perfil atualizado')}
+
+// ===== dados =====
+let R={lbl:'',base:0,eff:0,help:false,dif:1,res:null,log:[],free:false};
+function openRoll(lbl,base,free){R={...R,lbl,base,eff:0,help:false,res:null,free};trayR();$('#tray').classList.add('on')}
+function trayR(){const n=Math.max(1,R.base+R.eff+(R.help?1:0)),r=R.res;let v='';
+ if(r){v=`<div class="faces">${r.d.map(x=>`<div class="face${x>=r.min?' s':''}${x===1?' one':''}">${x}</div>`).join('')}</div>
+  <div class="verdict ${r.ok?'ok':'bad'}">${r.s} sucesso${r.s===1?'':'s'} · ${r.ok?'Passou':'Falhou'}<small>${r.zero?'Sem dados: rolou 1, só vale 6. ':''}${r.crit?'Dois ou mais 6: algo muito bom acontece além do pedido. ':''}${r.comp?'Nenhum sucesso e saiu 1: complicação, deu errado e piorou. ':''}${r.ok&&r.s>R.dif&&!r.crit?`${r.s-R.dif} a mais: um detalhe extra.`:''}</small></div>`}
+ $('#trayIn').innerHTML=`<div class="th"><h2 style="margin:0">${esc(R.lbl)}</h2><button class="btn ghost" data-act="close">Fechar</button></div>
+ <div class="opts"><div class="seg" role="group" aria-label="Dificuldade">${[1,2,3,4,5].map(d=>`<button data-act="dif" data-k="${d}" aria-pressed="${R.dif===d}">Dif. ${d}</button>`).join('')}</div></div>
+ <div class="opts"><div class="seg" role="group" aria-label="Esforço">${[0,1,2].map(e=>`<button data-act="eff" data-k="${e}" aria-pressed="${R.eff===e}">${e?`+${e} (−${e} PD)`:'Sem esforço'}</button>`).join('')}</div>
+ <div class="seg"><button data-act="help" aria-pressed="${R.help}">Ajuda +1</button></div>
+ ${R.free?`<div class="seg"><button data-act="bdn" aria-label="Menos dados">−</button><button disabled>${R.base} base</button><button data-act="bup" aria-label="Mais dados">+</button></div>`:''}</div>
+ <button class="btn rust" data-act="go" style="width:100%;font-size:18px">Rolar ${n} dado${n>1?'s':''}</button>${v}
+ ${R.log.length?`<div class="log">Últimas: ${R.log.map(esc).join(' · ')}</div>`:''}`}
+function go(){const c=C();if(R.eff){const p=cur(c,'pd');if(p<R.eff){toast('PD insuficiente para esse esforço');return}c.pd=p-R.eff;save();render()}
+ const n=R.base+R.eff+(R.help?1:0),zero=n<=0,k=zero?1:n,min=zero?6:4;
+ const d=Array.from({length:k},()=>1+Math.floor(Math.random()*6)),s=d.filter(x=>x>=min).length;
+ R.res={d,s,min,zero,ok:s>=R.dif,crit:d.filter(x=>x===6).length>=2,comp:s===0&&d.includes(1)};
+ R.log=[`${R.lbl}: ${s}/${R.dif}`,...R.log].slice(0,5);R.eff=0;trayR();snd.bell()}
+
+// ===== som ambiente (sintetizado, original) =====
+const trilha=new Audio('trilha.mp3');trilha.loop=true;trilha.preload='auto';let temTrilha=false;
+const snd={on:LS.get('fc.som',true),vol:LS.get('fc.vol',.45),ac:null,m:null,started:false,
+ start(){if(!this.on)return;if(temTrilha){trilha.volume=Math.min(1,this.vol*.6);trilha.play().catch(()=>{});return}try{if(!this.ac)this.build();this.ac.resume();const t=this.ac.currentTime;this.m.gain.cancelScheduledValues(t);this.m.gain.setTargetAtTime(this.vol*.55,t,1.2)}catch(e){}},
+ stop(){trilha.pause();if(!this.ac)return;const t=this.ac.currentTime;this.m.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{if(!this.on)this.ac.suspend()},1600)},
+ build(){const ac=this.ac=new (window.AudioContext||window.webkitAudioContext)();const m=this.m=ac.createGain();m.gain.value=0;m.connect(ac.destination);
+  const len=ac.sampleRate*3,buf=ac.createBuffer(1,len,ac.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+  const brown=ac.createBuffer(1,len,ac.sampleRate),bc=brown.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;bc[i]=l*3.5}
+  const src=(b)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.start();return s};
+  // chuva
+  const r=src(buf),hp=ac.createBiquadFilter(),rg=ac.createGain();hp.type='bandpass';hp.frequency.value=2400;hp.Q.value=.4;rg.gain.value=.05;r.connect(hp).connect(rg).connect(m);
+  // vento
+  const w=src(brown),lp=ac.createBiquadFilter(),wg=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();lp.type='lowpass';lp.frequency.value=320;wg.gain.value=.35;lfo.frequency.value=.06;lg.gain.value=180;lfo.connect(lg).connect(lp.frequency);lfo.start();w.connect(lp).connect(wg).connect(m);
+  // reverb simples
+  const dl=ac.createDelay(1.5),fb=ac.createGain(),df=ac.createBiquadFilter();dl.delayTime.value=.42;fb.gain.value=.42;df.type='lowpass';df.frequency.value=2200;dl.connect(df).connect(fb).connect(dl);df.connect(m);
+  this.pad=ac.createBiquadFilter();this.pad.type='lowpass';this.pad.frequency.value=900;this.pad.connect(m);this.pad.connect(dl);this.dl=dl;
+  const hz=n=>440*Math.pow(2,(n-69)/12);
+  const CH=[[45,52,57,60,64],[41,48,53,57,64],[48,55,60,64,67],[40,47,52,55,59]];let ci=0;
+  const chord=()=>{if(!this.on||ac.state!=='running')return;const t=ac.currentTime;for(const n of CH[ci%4])for(const dt of[-7,6]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(n);o.detune.value=dt;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.012,t+3.5);g.gain.setValueAtTime(.012,t+7);g.gain.linearRampToValueAtTime(0,t+11.5);o.connect(g).connect(this.pad);o.start(t);o.stop(t+12)}ci++};
+  chord();setInterval(chord,9000);
+  const SC=[69,72,74,76,79,81,84];
+  this.note=(n,v=.035)=>{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=hz(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+3.2);o.connect(g);g.connect(m);g.connect(dl);o.start(t);o.stop(t+3.3)};
+  const loop=()=>{if(this.on&&ac.state==='running'&&Math.random()<.8)this.note(SC[Math.floor(Math.random()*SC.length)]);setTimeout(loop,2600+Math.random()*4200)};setTimeout(loop,2500)},
+ bell(){if(this.on&&this.ac&&this.ac.state==='running')this.note(57,.05)},
+ set(on){this.on=on;LS.set('fc.som',on);on?this.start():this.stop();somR()}};
+trilha.addEventListener('canplaythrough',()=>{if(temTrilha)return;temTrilha=true;if(snd.ac){snd.m.gain.setTargetAtTime(0,snd.ac.currentTime,.5)}if(snd.on&&snd.started)snd.start()},{once:true});
+trilha.addEventListener('error',()=>{temTrilha=false});
+function somR(){$('#bSom').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>${snd.on?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;$('#bSom').setAttribute('aria-pressed',snd.on);if($('#cfg').classList.contains('on'))cfgR()}
+addEventListener('pointerdown',()=>{if(!snd.started){snd.started=true;snd.start()}},{once:true});
+let fx=LS.get('fc.fx',true),spot=LS.get('fc.spot',false);
+function spotR(){const e=$('#spot');e.hidden=!spot;if(spot&&!e.firstChild)e.innerHTML='<iframe title="Música da mesa no Spotify" src="https://open.spotify.com/embed/track/2HJH2HCNsNDntTQXeCYypU?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';if(!spot)e.innerHTML=''}document.body.classList.toggle('nofx',!fx);
+function cfgR(){$('#cfgIn').innerHTML=`<div class="th"><h2 style="margin:0">Ajustes</h2><button class="btn ghost" data-act="cfgx">Fechar</button></div>
+ <div class="row"><div><b>Música de fundo</b><div class="legend" style="margin:0">${temTrilha?'Tocando a trilha da mesa, bem baixinho':'Chuva, vento e notas soltas, bem baixinho'}</div></div><button class="sw" role="switch" aria-checked="${snd.on}" data-act="swSom" aria-label="Música de fundo"></button></div>
+ <div class="row"><label for="vol"><b>Volume</b></label><input type="range" id="vol" min="0" max="1" step=".05" value="${snd.vol}" style="max-width:200px"></div>
+ <div class="row"><div><b>Névoa e cinzas</b><div class="legend" style="margin:0">Desligue se o celular ficar lento</div></div><button class="sw" role="switch" aria-checked="${fx}" data-act="swFx" aria-label="Névoa e cinzas"></button></div>
+ <div class="row"><div><b>Player do Spotify</b><div class="legend" style="margin:0">Mostra a música da mesa num player pequeno; aperte o play nele</div></div><button class="sw" role="switch" aria-checked="${spot}" data-act="swSpot" aria-label="Player do Spotify"></button></div>
+ <div class="row"><div><b>Modo mestre</b><div class="legend" style="margin:0">Só para quem narra: entra com o Google para ver a mesa</div></div><button class="btn ghost" data-act="mestre">${role==='mestre'?'Sair':'Sou o mestre'}</button></div>
+ <div class="row" style="border:0"><div><b>Abrir no Spotify</b><div class="legend" style="margin:0">Toca no aplicativo, fora da ficha</div></div><a class="btn ghost" href="${SPOTIFY}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Abrir</a></div>`}
+
+// ===== cinzas =====
+{const cv=$('#ash'),g=cv.getContext('2d'),P=[];let W,H;
+ const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener('resize',rs);
+ const N=innerWidth<700?28:55;for(let i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.8,v:.15+Math.random()*.35,a:Math.random()*6,o:.15+Math.random()*.4});
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const tick=()=>{if(!document.body.classList.contains('nofx')&&!document.hidden){g.clearRect(0,0,W,H);for(const p of P){p.y+=p.v;p.a+=.01;p.x+=Math.sin(p.a)*.35;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}g.fillStyle=`rgba(210,206,198,${p.o})`;g.beginPath();g.arc(p.x,p.y,p.r,0,6.3);g.fill()}}if(!still)requestAnimationFrame(tick)};tick()}
+
+// ===== eventos =====
+function setPath(o,p,v){const k=p.split('.');let x=o;while(k.length>1)x=x[k.shift()];x[k[0]]=v}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='vol'){snd.vol=+t.value;LS.set('fc.vol',snd.vol);if(snd.on)snd.start();return}
+ const f=t.dataset.f;if(!f||t.type==='checkbox'||t.tagName==='SELECT')return;setPath(C(),f,t.value);if(f==='nome')picker();save()});
+document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,c=C();
+ if(t.id==='who'){ctx.S.cur=t.value;save();render();return}
+ if(!f)return;
+ if(t.type==='checkbox'){setPath(c,f,t.checked);save();render();return}
+ if(f==='arq'){c.arq=t.value;const a=ARQ[c.arq];if(a){if(!c.livre){for(const k in c.per)if(c.per[k]>1&&a.spec!==k)c.per[k]=1;for(const k of a.noTrain||[])c.per[k]=0}
+  if(a.nota?.oficio)c.oficio=a.nota.oficio;for(const k in a.rec||{})if(!c.rec[k])c.rec[k]=a.rec[k]}c.pv=null;c.pd=null;save();render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,k=b.dataset.k,c=C(),a=A();
+ switch(act){
+ case'novo':{const n=blank();own.chars.push(n);own.cur=n.id;save();render();location.hash='ficha';toast('Ficha nova criada');break}
+ case'del':{if(b.dataset.sure){own.chars=own.chars.filter(x=>x.id!==c.id);if(!own.chars.length)own.chars.push(blank());own.cur=own.chars[0].id;save();render();toast('Ficha excluída')}
+  else{b.dataset.sure=1;b.textContent='Toque de novo';b.classList.add('rust');setTimeout(()=>{b.dataset.sure='';b.textContent='Excluir';b.classList.remove('rust')},3000)}break}
+ case'aup':if(c.attr[k]<attrMax(c,k)&&(c.livre||pool(c)>0)){c.attr[k]++;save();render()}break;
+ case'adn':if(c.attr[k]>1){c.attr[k]--;save();render()}break;
+ case'up':case'dn':{const mx=k==='pv'?pvMax(c):pdMax(c);const v=Math.max(0,Math.min(mx,cur(c,k)+(act==='up'?1:-1)));c[k]=v;save();render();if(v===0)toast(k==='pv'?'PV zerado: caído. Role Corpo (dif. 1) por rodada.':'PD zerado: apagou. Volta com 1 PD e uma Marca.');break}
+ case'rup':c.rec[k]++;save();render();break;
+ case'rdn':if(c.rec[k]>0){c.rec[k]--;save();render()}break;
+ case'cyc':{const l=lvl(c,k),ar=a?.per.includes(k);
+  if(c.livre)c.per[k]=ar?(l===1?2:1):(l+1)%3;
+  else if(ar){if(a.spec===k)c.per[k]=l===1?2:1;else{toast(`${PN[k]} vem treinada do arquétipo`);break}}
+  else if(l>=1)c.per[k]=0;
+  else if(a?.noTrain?.includes(k)){toast(`${a.n} não pode treinar ${PN[k]} na criação`);break}
+  else if(freeUsed(c)>=4){toast('Você já escolheu as 4 perícias livres');break}
+  else c.per[k]=1;save();render();break}
+ case'rollA':openRoll(AN[k],c.attr[k],false);break;
+ case'rollP':{const p=PER.find(x=>x[0]===k);openRoll(`${AN[p[2]]} + ${PN[k]}`,dice(c,k),false);break}
+ case'livreRoll':openRoll('Rolagem livre',2,true);break;
+ case'bup':R.base=Math.min(12,R.base+1);R.res=null;trayR();break;
+ case'bdn':R.base=Math.max(0,R.base-1);R.res=null;trayR();break;
+ case'dif':R.dif=+k;trayR();break;
+ case'eff':R.eff=+k;trayR();break;
+ case'help':R.help=!R.help;trayR();break;
+ case'go':go();break;
+ case'close':$('#tray').classList.remove('on');break;
+ case'fillEq':{if(!a)break;const free=a.eq.filter(x=>!c.equip.includes(x));let i=0;c.equip=c.equip.map(v=>v||free[i++]||'');save();render();toast(free.length>6?'Cabem 6 itens: troque algum se quiser outro':'Equipamento preenchido');break}
+ case'copy':{const code=btoa(unescape(encodeURIComponent(JSON.stringify(c))));const ta=$('#code');ta.value=code;
+  (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Código copiado'),()=>{ta.select();toast('Selecionado: copie o código')});break}
+ case'imp':{try{const p=fixC(JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))));p.id='c'+Date.now().toString(36);ctx.S.chars.push(p);ctx.S.cur=p.id;save();render();toast('Ficha importada')}catch(err){toast('Código inválido')}break}
+ case'gm':{const m=mesa.find(x=>x.id===k);if(!m)break;ctx={S:JSON.parse(JSON.stringify(m.S)),gm:k};ctx.S.cur=b.dataset.c;render();location.hash='ficha';toast('Editando a ficha do jogador');break}
+ case'sairGM':ctx={S:own,gm:null};render();location.hash='grupo';break;
+ case'perfil':entradaR();break;
+ case'entrar':entrar();break;
+ case'entx':$('#ent').classList.remove('on');break;
+ case'mestre':$('#cfg').classList.remove('on');mestreLogin();break;
+ case'swSpot':spot=!spot;LS.set('fc.spot',spot);spotR();cfgR();break;
+ case'som':snd.set(!snd.on);toast(snd.on?'Som ligado':'Som desligado');break;
+ case'swSom':snd.set(!snd.on);break;
+ case'swFx':fx=!fx;LS.set('fc.fx',fx);document.body.classList.toggle('nofx',!fx);cfgR();break;
+ case'cfg':cfgR();$('#cfg').classList.add('on');break;
+ case'cfgx':$('#cfg').classList.remove('on');break;
+ }});
+document.addEventListener('change',e=>{if(e.target.id==='fotoIn')lerFoto(e.target.files[0])});
+$('#ent').addEventListener('click',e=>{if(e.target.id==='ent'&&perfil)$('#ent').classList.remove('on')});
+$('#cfg').addEventListener('click',e=>{if(e.target.id==='cfg')$('#cfg').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nomeIn')entrar();if(e.key==='Escape'){if(perfil)$('#ent').classList.remove('on');$('#tray').classList.remove('on');$('#cfg').classList.remove('on')}});
+somR();spotR();render();status('Carregando…');boot();
+}
+</script>
+</body>
+</html>
