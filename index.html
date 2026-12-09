@@ -158,6 +158,10 @@ input[type=range]{accent-color:var(--rust2);border:0}
 .spot{position:fixed;left:16px;bottom:20px;z-index:24;width:min(340px,calc(100vw - 150px));border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .spot iframe{display:block;width:100%;height:80px;border:0}
 @media(max-width:900px){.spot{bottom:84px;left:10px}}
+.ytbox{position:fixed;left:16px;bottom:20px;z-index:24;width:200px;height:200px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);border:1px solid var(--line);background:#000}
+.ytbox iframe{display:block;width:100%;height:100%;border:0}
+body.ytv .spot{bottom:232px}
+@media(max-width:900px){.ytbox{bottom:84px;left:10px}body.ytv .spot{bottom:296px}}
 .av{border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;background:#2c2d2e;border:1px solid var(--line);font-family:'Cormorant Garamond',serif;color:var(--bone)}
 .who-b{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;max-width:200px}.who-b span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mem{display:flex;gap:12px;align-items:center}
@@ -216,6 +220,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <div class="modal" id="ent" role="dialog" aria-modal="true" aria-label="Entrar"><div class="card" id="entIn"></div></div>
 <div class="modal" id="cfg" role="dialog" aria-modal="true" aria-label="Ajustes"><div class="card" id="cfgIn"></div></div>
 <div class="spot" id="spot" hidden></div>
+<div class="ytbox" id="ytbox" hidden><div id="ytp"></div></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -380,7 +385,7 @@ function grupoR(){const g=$('#gp');if(!g)return;let h='';
   h=`<div class="card wide"><h2>Mesa do mestre</h2><p class="legend" style="margin-top:0">Só você vê estas fichas. Elas se atualizam sozinhas enquanto os jogadores mexem. Toque em Editar para mudar a ficha de alguém.</p></div>
   <div class="wide mesa">${mesa.length?mesa.flatMap(m=>m.S.chars.map(c=>sheetCard(m,c,m.S.cur===c.id))).join(''):'<p class="empty">Ninguém salvou ficha ainda. Quando os jogadores entrarem com nome e foto, as fichas aparecem aqui.</p>'}</div>`;
  }else{
-  const txt=role==='player'?`<p class="legend" style="margin-top:0">Sua ficha fica guardada na nuvem e o mestre consegue ver e ajustar. Ninguém do grupo vê a sua ficha.</p>`:
+  const txt=role==='player'?(me?.isAnonymous?`<div class="banner" style="margin-bottom:12px"><span>Sua ficha ainda não tem senha. Se trocar de aparelho ou limpar o navegador, ela some daqui.</span><button class="btn" data-act="perfil">Criar senha</button></div>`:'')+`<p class="legend" style="margin-top:0">Sua ficha fica guardada na nuvem e o mestre consegue ver e ajustar. Ninguém do grupo vê a sua ficha. Para voltar de outro aparelho, entre com o mesmo nome e senha.</p>`:
    role==='local'?`<div class="banner" style="margin-bottom:12px"><span>${semConfig?'O mestre ainda não ligou o salvamento na nuvem deste site.':'Sem conexão com a nuvem agora.'} Por enquanto a ficha fica salva só neste aparelho.</span></div>`:'<p class="legend">Conectando…</p>';
   h=`<div class="card wide"><h2>O grupo</h2>${txt}
    <div class="members">${grupo.length?grupo.map(m=>`<div class="mem">${avatar(m.foto,m.conta,56)}<div><h3>${esc(m.conta||'Sem nome')}</h3><p>${esc(m.nome||'Sem personagem')}${ARQ[m.arq]?' · '+esc(ARQ[m.arq].n):''}</p></div></div>`).join(''):(role==='player'?'<p class="empty">Ninguém chegou à cidade ainda.</p>':'')}</div></div>`;
@@ -396,7 +401,7 @@ function sheetCard(m,c,ativa){const a=ARQ[c.arq];const tr=PER.filter(p=>lvl(c,p[
   <h4>Marcas</h4><ul>${c.marcas.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="empty">nenhuma</li>'}</ul>
   <h4>Equipamento</h4><ul>${c.equip.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="empty">nada</li>'}</ul>
   ${c.notas?`<details><summary>Anotações</summary><p style="white-space:pre-wrap;font-size:14px">${esc(c.notas)}</p></details>`:''}
-  <button class="btn" style="margin-top:12px;width:100%" data-act="gm" data-k="${esc(m.id)}" data-c="${esc(c.id)}">Editar ficha</button></article>`}
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1" data-act="gm" data-k="${esc(m.id)}" data-c="${esc(c.id)}">Editar ficha</button><button class="btn ghost" data-act="copyM" data-k="${esc(m.id)}" data-c="${esc(c.id)}" title="Para o jogador importar na aba Diário">Copiar código</button></div></article>`}
 
 // ===== salvar =====
 let tmr,chain=Promise.resolve(),lastSum={};
@@ -416,8 +421,19 @@ function flush(){const S=ctx.S,target=ctx.gm||(role==='player'||role==='mestre'?
 
 function subscribe(){let first=true;
  unsubs.push(DB.doc('fichas/'+uid).onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;const v=s.exists?s.data():null;
-  if(v&&typeof v.json==='string'&&+v.at>own.at){try{const p=fixS(JSON.parse(v.json));if(!(typing()&&!first)){own=p;LS.set(KEY,own);if(!ctx.gm){ctx.S=own;render();if(!first)toast('Sua ficha foi atualizada pelo mestre')}}}catch(e){}}
-  if(first&&!s.metadata.fromCache){first=false;if(!v||own.at>+v.at){if(!ctx.gm)flush()}else if(!ctx.gm)status('Salvo na nuvem ✓')}
+  let cloud=null;if(v&&typeof v.json==='string'){try{cloud=fixS(JSON.parse(v.json))}catch(e){}}
+  const usa=S=>{own=S;LS.set(KEY,own);if(!ctx.gm){ctx.S=own;render()}};
+  if(first){if(s.metadata.fromCache)return;first=false;
+   if(v&&perfil&&!perfil.foto&&fotoOk(v.foto)){perfil.foto=v.foto;LS.set('fc.perfil',perfil);authR()}
+   const dono=LS.get('fc.dono',null);
+   if(dono!==uid){ // as fichas deste aparelho são de outra conta (ou de antes de ter conta)
+    const mine=dono==null?own.chars.filter(c=>c.nome||c.arq):[];
+    if(cloud){const S=cloud;if(mine.length){S.chars=S.chars.filter(c=>c.nome||c.arq);for(const c of mine)if(!S.chars.some(x=>x.id===c.id))S.chars.push(c);if(!S.chars.length)S.chars.push(blank());if(!S.chars.some(c=>c.id===S.cur))S.cur=S.chars[0].id;S.at=Date.now()}usa(S)}
+    else if(dono!=null)usa(fixS(null));
+    LS.set('fc.dono',uid);
+    if(!ctx.gm){if(!cloud||mine.length)flush();else status('Salvo na nuvem ✓')}return}
+   if(cloud&&+v.at>=own.at){usa(cloud);if(!ctx.gm)status('Salvo na nuvem ✓')}else if(!ctx.gm)flush();return}
+  if(cloud&&+v.at>own.at&&!typing()){usa(cloud);if(!ctx.gm)toast('Sua ficha foi atualizada pelo mestre')}
  },()=>status('Sem acesso à nuvem; salvo neste aparelho')));
  if(role==='mestre'){unsubs.push(DB.collection('fichas').onSnapshot(q=>{mesa=q.docs.filter(x=>x.id!==uid).map(x=>{const d=x.data()||{};let S;try{S=fixS(JSON.parse(d.json))}catch(e){S=fixS(null)}return{id:x.id,S,at:+d.at||0,conta:String(d.conta||''),foto:fotoOk(d.foto)?d.foto:''}}).sort((a,b)=>b.at-a.at);
    if(ctx.gm){const m=mesa.find(x=>x.id===ctx.gm);if(m&&m.at>ctx.S.at&&!typing()){const keep=ctx.S.cur;ctx.S=m.S;if(m.S.chars.some(c=>c.id===keep))ctx.S.cur=keep;render()}}
@@ -432,40 +448,80 @@ async function boot(){
   const [F1,F2,F3]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
   const app=F1.initializeApp(FB_CONFIG);FA=F2;AUTH=F2.getAuth(app);const fs=F3.getFirestore(app);
   const wrap=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
-  DB={doc:p=>{const r=F3.doc(fs,p);return{set:d=>F3.setDoc(r,d),onSnapshot:(n,e)=>F3.onSnapshot(r,s=>n(wrap(s)),e)}},
+  DB={doc:p=>{const r=F3.doc(fs,p);return{set:d=>F3.setDoc(r,d),get:()=>F3.getDoc(r).then(wrap),onSnapshot:(n,e)=>F3.onSnapshot(r,s=>n(wrap(s)),e)}},
       collection:p=>({onSnapshot:(n,e)=>F3.onSnapshot(F3.collection(fs,p),q=>n({docs:q.docs.map(wrap)}),e)})};
   F2.onAuthStateChanged(AUTH,u=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];me=u;mesa=[];grupo=[];lastSum={};if(ctx.gm)ctx={S:own,gm:null};
-   if(!u){uid=null;local();render();if(perfil)entrarAnon();return}
-   uid=u.uid;role=!u.isAnonymous&&(u.email||'').toLowerCase()===MESTRE_EMAIL.toLowerCase()?'mestre':'player';
-   if(!u.isAnonymous&&role!=='mestre'){toast('Esse e-mail não é o do mestre');FA.signOut(AUTH);return}
-   render();authR();subscribe()});
+   if(!u){uid=null;local();render();entradaR();return}
+   const google=u.providerData.some(p=>p.providerId==='google.com');
+   if(google){if(u.emailVerified&&(u.email||'').toLowerCase()===MESTRE_EMAIL.toLowerCase())role='mestre';else{toast('Esse e-mail não é o do mestre');FA.signOut(AUTH);return}}
+   else role='player';
+   uid=u.uid;
+   if(role==='mestre'&&!perfil){perfil={nome:u.displayName||'Mestre',foto:''};LS.set('fc.perfil',perfil)}
+   if(role==='player'&&!u.isAnonymous){const lg=loginOf(u),meu=perfil&&slug(perfil.nome)===lg?perfil:null;
+    perfil={nome:pend?.nome||meu?.nome||u.displayName||lg,foto:pend?.foto||meu?.foto||''};pend=null;LS.set('fc.perfil',perfil)}
+   if(role==='mestre'||!u.isAnonymous)$('#ent').classList.remove('on');
+   render();authR();subscribe();
+   if(u.isAnonymous&&!avisoLink){avisoLink=true;entradaR()}});
  }catch(e){local()}}
-function entrarAnon(){if(FA&&!me)FA.signInAnonymously(AUTH).catch(e=>{status('Salvo só neste aparelho');toast('Não deu para conectar: '+(e.code||'erro'))})}
 async function mestreLogin(){if(!FA){toast('O site ainda não foi ligado à nuvem');return}
  if(role==='mestre'){await FA.signOut(AUTH);toast('Você saiu do modo mestre');return}
  const pr=new FA.GoogleAuthProvider();
  try{await FA.signInWithPopup(AUTH,pr)}catch(e){if(e&&/popup|operation-not-supported/.test(e.code||''))FA.signInWithRedirect(AUTH,pr);else if(e&&e.code!=='auth/cancelled-popup-request'&&e.code!=='auth/popup-closed-by-user')toast('Não deu para entrar: '+(e.code||'erro'))}}
 
-// ===== entrada: nome e foto =====
-let fotoTmp=null;
-function entradaR(){fotoTmp=perfil?.foto||null;$('#entIn').innerHTML=`<h2>${perfil?'Seu perfil':'Antes de subir a serra'}</h2>
- <p class="legend" style="margin-top:0">${perfil?'Mude seu nome ou sua foto.':'Diga quem é você. O grupo vai ver seu nome e sua foto; a ficha, só você e o mestre.'}</p>
+// ===== entrada: nome, senha e foto =====
+// Jogador entra com nome + senha (Firebase E-mail/senha com um e-mail interno). Funciona em qualquer aparelho.
+let fotoTmp=null,pend=null,avisoLink=false,ocupado=false;
+const DOM='jogador.fallowcreek.app';
+const slug=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const loginOf=u=>(u?.email||'').split('@')[0];
+const modo=()=>me&&!me.isAnonymous?'perfil':me&&me.isAnonymous?'link':semConfig?'local':'novo';
+function entradaR(){const md=modo();fotoTmp=perfil?.foto||null;
+ const T={novo:['Antes de subir a serra','Primeira vez? Escolha um nome e uma senha. Já jogou? Use o mesmo nome e a mesma senha: sua ficha volta em qualquer celular ou computador.','Entrar na cidade'],
+  link:['Guarde sua ficha','Crie uma senha para esta ficha. Depois é só usar o mesmo nome e senha para voltar, de qualquer aparelho.','Criar senha'],
+  perfil:['Seu perfil',role==='mestre'?'Mude seu nome ou sua foto.':'Mude sua foto. O nome é o seu login.','Salvar'],
+  local:['Antes de subir a serra','Diga quem é você.','Entrar na cidade']}[md];
+ const pede=md==='novo'||md==='link',trava=md==='perfil'&&role!=='mestre';
+ $('#entIn').innerHTML=`<h2>${T[0]}</h2>
+ <p class="legend" style="margin-top:0">${T[1]}</p>
  <div class="ent"><label class="pic" for="fotoIn" aria-label="Escolher foto"><span id="picV">${avatar(fotoTmp,perfil?.nome,112)}</span><small>Escolher foto</small></label>
  <input type="file" id="fotoIn" accept="image/*" hidden>
- <div style="flex:1"><label class="l" for="nomeIn">Seu nome</label><input id="nomeIn" maxlength="40" value="${esc(perfil?.nome||'')}" placeholder="Como o grupo te chama" autocomplete="nickname"></div></div>
- <button class="btn rust" data-act="entrar" style="width:100%;margin-top:18px;font-size:18px">${perfil?'Salvar':'Entrar na cidade'}</button>
- ${perfil?'<button class="btn ghost" data-act="entx" style="width:100%;margin-top:8px">Cancelar</button>':''}`;
- $('#ent').classList.add('on');if(!perfil)setTimeout(()=>$('#nomeIn')?.focus(),200)}
+ <div style="flex:1"><label class="l" for="nomeIn">Seu nome</label><input id="nomeIn" maxlength="30" value="${esc(perfil?.nome||'')}" placeholder="Como o grupo te chama" autocomplete="username" ${trava?'readonly':''}>
+ ${pede?`<label class="l" for="senhaIn">Senha</label><input id="senhaIn" type="password" maxlength="60" placeholder="6 ou mais letras ou números" autocomplete="${md==='novo'?'current-password':'new-password'}">`:''}</div></div>
+ <button class="btn rust" data-act="entrar" id="bEntrar" style="width:100%;margin-top:18px;font-size:18px">${T[2]}</button>
+ ${md==='perfil'&&role!=='mestre'?'<button class="btn ghost" data-act="sair" style="width:100%;margin-top:8px">Sair desta conta</button>':''}
+ ${perfil||md==='link'?`<button class="btn ghost" data-act="entx" style="width:100%;margin-top:8px">${md==='link'?'Depois':'Cancelar'}</button>`:''}
+ ${md==='novo'?'<p class="legend">Esqueceu a senha? Fale com o mestre.</p>':''}`;
+ $('#ent').classList.add('on');if(pede||!perfil)setTimeout(()=>$(perfil&&pede?'#senhaIn':'#nomeIn')?.focus(),200)}
+async function sair(){clearTimeout(tmr);if(uid&&!ctx.gm){flush();try{await chain}catch(e){}}
+ perfil=null;try{localStorage.removeItem('fc.perfil')}catch(e){}own=fixS(null);LS.set(KEY,own);LS.set('fc.dono',null);ctx={S:own,gm:null};
+ $('#ent').classList.remove('on');try{await FA?.signOut(AUTH)}catch(e){}render();authR();toast('Você saiu. Sua ficha fica guardada na conta.')}
 function lerFoto(file){if(!file||!/^image\//.test(file.type)){toast('Escolha uma imagem');return}
  const url=URL.createObjectURL(file),img=new Image();
  img.onload=()=>{const S=256,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),m=Math.min(img.width,img.height);
   g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);fotoTmp=cv.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);$('#picV').innerHTML=avatar(fotoTmp,'',112)};
  img.onerror=()=>{toast('Não deu para abrir essa imagem');URL.revokeObjectURL(url)};img.src=url}
-function entrar(){const nome=($('#nomeIn').value||'').trim();if(!nome){toast('Escreva seu nome');$('#nomeIn').focus();return}
- const novo=!perfil;perfil={nome:nome.slice(0,40),foto:fotoOk(fotoTmp)?fotoTmp:''};LS.set('fc.perfil',perfil);
- for(const c of own.chars)if(!c.jogador)c.jogador=perfil.nome;
- $('#ent').classList.remove('on');authR();lastSum={};save();render();
- if(novo){toast('Bem-vindo a Fallow Creek, '+perfil.nome);entrarAnon()}else toast('Perfil atualizado')}
+async function entrar(){if(ocupado)return;const md=modo(),nome=($('#nomeIn').value||'').trim().slice(0,30),foto=fotoOk(fotoTmp)?fotoTmp:'';
+ if(!nome){toast('Escreva seu nome');$('#nomeIn').focus();return}
+ const fecha=(n,msg)=>{perfil={nome:n,foto};LS.set('fc.perfil',perfil);for(const c of own.chars)if(!c.jogador)c.jogador=n;$('#ent').classList.remove('on');authR();lastSum={};save();render();toast(msg)};
+ if(md==='perfil'||md==='local')return fecha(md==='perfil'&&role!=='mestre'?perfil.nome:nome,md==='local'?'Bem-vindo a Fallow Creek, '+nome:'Perfil atualizado');
+ const senha=$('#senhaIn').value,s=slug(nome);
+ if(s.length<2){toast('Use um nome com pelo menos 2 letras ou números');return}
+ if(senha.length<6){toast('A senha precisa ter 6 ou mais caracteres');$('#senhaIn').focus();return}
+ if(!FA){toast('Ainda conectando… tente de novo em instantes');return}
+ const email=s+'@'+DOM,b=$('#bEntrar'),txt=b.textContent;ocupado=true;b.disabled=true;b.textContent='Entrando…';pend={nome,foto};
+ const donoAntes=LS.get('fc.dono',null);if(md==='link')LS.set('fc.dono',null); // ficha sem senha vai junto para a conta
+ try{let ok=false;
+  try{await FA.signInWithEmailAndPassword(AUTH,email,senha);ok=true}
+  catch(e){if(!/user-not-found|invalid-credential|invalid-login-credentials|wrong-password/.test(e.code||''))throw e}
+  if(!ok){try{
+   if(md==='link'){const u=(await FA.linkWithCredential(me,FA.EmailAuthProvider.credential(email,senha))).user;
+    await FA.updateProfile(u,{displayName:nome}).catch(()=>{});me=AUTH.currentUser;pend=null;LS.set('fc.dono',uid);
+    fecha(nome,'Senha criada. Use '+nome+' e essa senha para voltar.')}
+   else{const u=(await FA.createUserWithEmailAndPassword(AUTH,email,senha)).user;FA.updateProfile(u,{displayName:nome}).catch(()=>{});toast('Bem-vindo a Fallow Creek, '+nome+'. Guarde seu nome e senha.')}
+  }catch(e){if(/already-in-use/.test(e.code||'')){pend=null;if(md==='link')LS.set('fc.dono',donoAntes);toast('Senha errada. Se esse nome não é seu, escolha outro.');return}throw e}}
+ }catch(e){const c=e?.code||'';pend=null;if(md==='link')LS.set('fc.dono',donoAntes);
+  toast(c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation'?'O mestre ainda precisa ligar o login com senha no Firebase':c==='auth/too-many-requests'?'Muitas tentativas. Espere um pouco.':c==='auth/network-request-failed'?'Sem internet agora':'Não deu para entrar: '+(c||'erro'))}
+ finally{ocupado=false;if(b.isConnected){b.disabled=false;b.textContent=txt}}}
 
 // ===== dados =====
 let R={lbl:'',base:0,eff:0,help:false,dif:1,res:null,log:[],free:false};
@@ -488,9 +544,23 @@ function go(){const c=C();if(R.eff){const p=cur(c,'pd');if(p<R.eff){toast('PD in
 
 // ===== som ambiente (sintetizado, original) =====
 const trilha=new Audio('trilha.mp3');trilha.loop=true;trilha.preload='auto';let temTrilha=false;
+// música da mesa pelo player do YouTube, em loop (o vídeo não é baixado: toca pelo próprio YouTube)
+const YT_ID='ZBL5y8AciNw';
+let yt=null,ytPronto=false,ytOk=true,ytOn=LS.get('fc.yt',true);
+const usaYT=()=>ytOn&&ytOk;
+function ytR(){const vis=usaYT();$('#ytbox').hidden=!vis;document.body.classList.toggle('ytv',vis)}
+function ytLoad(){if(yt||!usaYT())return;ytR();
+ window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{width:200,height:200,videoId:YT_ID,
+  playerVars:{loop:1,playlist:YT_ID,playsinline:1,rel:0,controls:1},
+  events:{onReady:e=>{ytPronto=true;e.target.setVolume(Math.round(snd.vol*100));if(snd.on&&snd.started&&usaYT())e.target.playVideo()},
+   onStateChange:e=>{if(e.data===0)e.target.playVideo()},
+   onError:()=>{ytOk=false;ytR();if(snd.on&&snd.started)snd.start()}}})};
+ const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytOk=false;ytR()};document.head.appendChild(s)}
 const snd={on:LS.get('fc.som',true),vol:LS.get('fc.vol',.45),ac:null,m:null,started:false,
- start(){if(!this.on)return;if(temTrilha){trilha.volume=Math.min(1,this.vol*.6);trilha.play().catch(()=>{});return}try{if(!this.ac)this.build();this.ac.resume();const t=this.ac.currentTime;this.m.gain.cancelScheduledValues(t);this.m.gain.setTargetAtTime(this.vol*.55,t,1.2)}catch(e){}},
- stop(){trilha.pause();if(!this.ac)return;const t=this.ac.currentTime;this.m.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{if(!this.on)this.ac.suspend()},1600)},
+ start(){if(!this.on)return;
+  if(usaYT()){if(this.ac)this.m.gain.setTargetAtTime(0,this.ac.currentTime,.4);trilha.pause();if(ytPronto){yt.setVolume(Math.round(this.vol*100));yt.playVideo()}return}
+  if(temTrilha){trilha.volume=Math.min(1,this.vol*.6);trilha.play().catch(()=>{});return}try{if(!this.ac)this.build();this.ac.resume();const t=this.ac.currentTime;this.m.gain.cancelScheduledValues(t);this.m.gain.setTargetAtTime(this.vol*.55,t,1.2)}catch(e){}},
+ stop(){trilha.pause();if(ytPronto)yt.pauseVideo();if(!this.ac)return;const t=this.ac.currentTime;this.m.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{if(!this.on)this.ac.suspend()},1600)},
  build(){const ac=this.ac=new (window.AudioContext||window.webkitAudioContext)();const m=this.m=ac.createGain();m.gain.value=0;m.connect(ac.destination);
   const len=ac.sampleRate*3,buf=ac.createBuffer(1,len,ac.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
   const brown=ac.createBuffer(1,len,ac.sampleRate),bc=brown.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;bc[i]=l*3.5}
@@ -518,7 +588,8 @@ addEventListener('pointerdown',()=>{if(!snd.started){snd.started=true;snd.start(
 let fx=LS.get('fc.fx',true),spot=LS.get('fc.spot',false);
 function spotR(){const e=$('#spot');e.hidden=!spot;if(spot&&!e.firstChild)e.innerHTML='<iframe title="Música da mesa no Spotify" src="https://open.spotify.com/embed/track/2HJH2HCNsNDntTQXeCYypU?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';if(!spot)e.innerHTML=''}document.body.classList.toggle('nofx',!fx);
 function cfgR(){$('#cfgIn').innerHTML=`<div class="th"><h2 style="margin:0">Ajustes</h2><button class="btn ghost" data-act="cfgx">Fechar</button></div>
- <div class="row"><div><b>Música de fundo</b><div class="legend" style="margin:0">${temTrilha?'Tocando a trilha da mesa, bem baixinho':'Chuva, vento e notas soltas, bem baixinho'}</div></div><button class="sw" role="switch" aria-checked="${snd.on}" data-act="swSom" aria-label="Música de fundo"></button></div>
+ <div class="row"><div><b>Música de fundo</b><div class="legend" style="margin:0">${usaYT()?'Tocando a música da mesa (YouTube), em loop':temTrilha?'Tocando a trilha da mesa, bem baixinho':'Chuva, vento e notas soltas, bem baixinho'}</div></div><button class="sw" role="switch" aria-checked="${snd.on}" data-act="swSom" aria-label="Música de fundo"></button></div>
+ <div class="row"><div><b>Música do YouTube</b><div class="legend" style="margin:0">${ytOk?'Player pequeno no canto. Desligado, toca chuva e vento':'Esse vídeo não deixa tocar fora do YouTube'}</div></div><button class="sw" role="switch" aria-checked="${usaYT()}" data-act="swYT" aria-label="Música do YouTube" ${ytOk?'':'disabled'}></button></div>
  <div class="row"><label for="vol"><b>Volume</b></label><input type="range" id="vol" min="0" max="1" step=".05" value="${snd.vol}" style="max-width:200px"></div>
  <div class="row"><div><b>Névoa e cinzas</b><div class="legend" style="margin:0">Desligue se o celular ficar lento</div></div><button class="sw" role="switch" aria-checked="${fx}" data-act="swFx" aria-label="Névoa e cinzas"></button></div>
  <div class="row"><div><b>Player do Spotify</b><div class="legend" style="margin:0">Mostra a música da mesa num player pequeno; aperte o play nele</div></div><button class="sw" role="switch" aria-checked="${spot}" data-act="swSpot" aria-label="Player do Spotify"></button></div>
@@ -576,12 +647,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'gm':{const m=mesa.find(x=>x.id===k);if(!m)break;ctx={S:JSON.parse(JSON.stringify(m.S)),gm:k};ctx.S.cur=b.dataset.c;render();location.hash='ficha';toast('Editando a ficha do jogador');break}
  case'sairGM':ctx={S:own,gm:null};render();location.hash='grupo';break;
  case'perfil':entradaR();break;
+ case'sair':sair();break;
+ case'copyM':{const m=mesa.find(x=>x.id===k),ch=m?.S.chars.find(x=>x.id===b.dataset.c);if(!ch)break;const code=btoa(unescape(encodeURIComponent(JSON.stringify(ch))));
+  (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Código copiado: o jogador cola na aba Diário > Importar'),()=>prompt('Copie o código da ficha:',code));break}
  case'entrar':entrar();break;
  case'entx':$('#ent').classList.remove('on');break;
  case'mestre':$('#cfg').classList.remove('on');mestreLogin();break;
  case'swSpot':spot=!spot;LS.set('fc.spot',spot);spotR();cfgR();break;
  case'som':snd.set(!snd.on);toast(snd.on?'Som ligado':'Som desligado');break;
  case'swSom':snd.set(!snd.on);break;
+ case'swYT':{if(!ytOk)break;if(ytPronto&&usaYT())yt.pauseVideo();ytOn=!ytOn;LS.set('fc.yt',ytOn);ytR();ytLoad();if(snd.on&&snd.started)snd.start();cfgR();break}
  case'swFx':fx=!fx;LS.set('fc.fx',fx);document.body.classList.toggle('nofx',!fx);cfgR();break;
  case'cfg':cfgR();$('#cfg').classList.add('on');break;
  case'cfgx':$('#cfg').classList.remove('on');break;
@@ -589,8 +664,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{if(e.target.id==='fotoIn')lerFoto(e.target.files[0])});
 $('#ent').addEventListener('click',e=>{if(e.target.id==='ent'&&perfil)$('#ent').classList.remove('on')});
 $('#cfg').addEventListener('click',e=>{if(e.target.id==='cfg')$('#cfg').classList.remove('on')});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nomeIn')entrar();if(e.key==='Escape'){if(perfil)$('#ent').classList.remove('on');$('#tray').classList.remove('on');$('#cfg').classList.remove('on')}});
-somR();spotR();render();status('Carregando…');boot();
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='nomeIn'||e.target.id==='senhaIn'))entrar();if(e.key==='Escape'){if(perfil)$('#ent').classList.remove('on');$('#tray').classList.remove('on');$('#cfg').classList.remove('on')}});
+somR();spotR();ytLoad();render();status('Carregando…');boot();
 }
 </script>
 </body>
