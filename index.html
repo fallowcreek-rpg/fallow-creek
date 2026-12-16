@@ -397,7 +397,7 @@ function authR(){const b=$('#bPerfil');if(!b)return;b.innerHTML=perfil?`${avatar
 function grupoR(){const g=$('#gp');if(!g)return;let h='';
  if(role==='mestre'){
   h=`<div class="card wide"><h2>Mesa do mestre</h2><p class="legend" style="margin-top:0">Só você vê estas fichas. Elas se atualizam sozinhas enquanto os jogadores mexem. Toque em Editar para mudar a ficha de alguém.</p></div>
-  <div class="wide mesa">${mesa.length?mesa.flatMap(m=>m.S.chars.map(c=>sheetCard(m,c,m.S.cur===c.id))).join(''):'<p class="empty">Ninguém salvou ficha ainda. Quando os jogadores entrarem com nome e foto, as fichas aparecem aqui.</p>'}</div>`;
+  <div class="wide mesa">${mesa.some(m=>m.S.chars.some(c=>c.nome||c.arq))?mesa.flatMap(m=>m.S.chars.filter(c=>c.nome||c.arq).map(c=>sheetCard(m,c,m.S.cur===c.id))).join(''):'<p class="empty">Ninguém salvou ficha ainda. Quando os jogadores entrarem com nome e foto, as fichas aparecem aqui.</p>'}</div>`;
  }else{
   const txt=role==='player'?(me?.isAnonymous?`<div class="banner" style="margin-bottom:12px"><span>Sua ficha ainda não tem senha. Se trocar de aparelho ou limpar o navegador, ela some daqui.</span><button class="btn" data-act="perfil">Criar senha</button></div>`:'')+`<p class="legend" style="margin-top:0">Sua ficha fica guardada na nuvem e o mestre consegue ver e ajustar. Ninguém do grupo vê a sua ficha. Para voltar de outro aparelho, entre com o mesmo nome e senha.</p>`:
    role==='local'?`<div class="banner" style="margin-bottom:12px"><span>${semConfig?'O mestre ainda não ligou o salvamento na nuvem deste site.':'Sem conexão com a nuvem agora.'} Por enquanto a ficha fica salva só neste aparelho.</span></div>`:'<p class="legend">Conectando…</p>';
