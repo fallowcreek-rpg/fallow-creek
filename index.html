@@ -225,6 +225,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <div class="spot" id="spot" hidden></div>
 <div class="ytbox" id="ytbox" hidden><div id="ytp"></div></div>
 <div class="toast" id="toast"></div>
+<div class="modal" id="ask" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="card"><h2 id="askT" style="margin-top:0">Apagar ficha?</h2><p id="askP" class="legend" style="font-size:15px"></p>
+ <div style="display:flex;gap:8px;margin-top:16px"><button class="btn ghost" data-act="askNo" style="flex:1">Cancelar</button><button class="btn rust" data-act="askOk" style="flex:1">Apagar</button></div></div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -619,6 +621,8 @@ function cfgR(){$('#cfgIn').innerHTML=`<div class="th"><h2 style="margin:0">Ajus
  const tick=()=>{if(!document.body.classList.contains('nofx')&&!document.hidden){g.clearRect(0,0,W,H);for(const p of P){p.y+=p.v;p.a+=.01;p.x+=Math.sin(p.a)*.35;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}g.fillStyle=`rgba(210,206,198,${p.o})`;g.beginPath();g.arc(p.x,p.y,p.r,0,6.3);g.fill()}}if(!still)requestAnimationFrame(tick)};tick()}
 
 // ===== eventos =====
+let askFn=null;
+function pergunta(msg,fn){askFn=fn;$('#askP').textContent=msg;$('#ask').classList.add('on');$('#ask').querySelector('[data-act=askNo]').focus()}
 function setPath(o,p,v){const k=p.split('.');let x=o;while(k.length>1)x=x[k.shift()];x[k[0]]=v}
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='vol'){snd.vol=+t.value;LS.set('fc.vol',snd.vol);if(snd.on)snd.start();return}
  const f=t.dataset.f;if(!f||t.type==='checkbox'||t.tagName==='SELECT')return;setPath(C(),f,t.value);if(f==='nome')picker();save()});
@@ -631,8 +635,11 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,c=C();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,k=b.dataset.k,c=C(),a=A();
  switch(act){
  case'novo':{const n=blank();own.chars.push(n);own.cur=n.id;save();render();location.hash='ficha';toast('Ficha nova criada');break}
- case'del':{if(ctx.gm)break;if(!confirm('Apagar a ficha "'+(c.nome||'Sem nome')+'"? Não dá para desfazer.'))break;
-  own.chars=own.chars.filter(x=>x.id!==c.id);if(!own.chars.length)own.chars.push(blank());own.cur=own.chars[0].id;ctx.S=own;save();render();toast('Ficha apagada');break}
+ case'del':{if(ctx.gm)break;const id=c.id;
+  pergunta('A ficha "'+(c.nome||'Sem nome')+'" vai ser apagada. Não dá para desfazer.',()=>{
+   own.chars=own.chars.filter(x=>x.id!==id);const vazio=!own.chars.length;if(vazio)own.chars.push(blank());own.cur=own.chars[0].id;ctx.S=own;save();render();toast(vazio?'Ficha apagada. Ficou uma ficha em branco para começar outra.':'Ficha apagada')});break}
+ case'askOk':{$('#ask').classList.remove('on');const f=askFn;askFn=null;if(f)f();break}
+ case'askNo':$('#ask').classList.remove('on');askFn=null;break;
  case'aup':if(c.attr[k]<attrMax(c,k)&&(c.livre||pool(c)>0)){c.attr[k]++;save();render()}break;
  case'adn':if(c.attr[k]>1){c.attr[k]--;save();render()}break;
  case'up':case'dn':{const mx=k==='pv'?pvMax(c):pdMax(c);const v=Math.max(0,Math.min(mx,cur(c,k)+(act==='up'?1:-1)));c[k]=v;save();render();if(v===0)toast(k==='pv'?'PV zerado: caído. Role Corpo (dif. 1) por rodada.':'PD zerado: apagou. Volta com 1 PD e uma Marca.');break}
@@ -666,11 +673,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   c.hab.push(h?{n:h.n,t:h.t}:{n:'',t:''});save();render();toast(h?'Habilidade adicionada':'Escreva o nome e o que ela faz');break}
  case'habDel':c.hab.splice(+k,1);save();render();toast('Habilidade removida');break;
  case'delM':{const m=mesa.find(x=>x.id===k),ch=m?.S.chars.find(x=>x.id===b.dataset.c);if(!ch||!DB)break;
-  if(!confirm('Apagar a ficha "'+(ch.nome||'Sem nome')+'" de '+(m.conta||'um jogador')+'? Não dá para desfazer.'))break;
-  const S=JSON.parse(JSON.stringify(m.S));S.chars=S.chars.filter(x=>x.id!==ch.id);S.at=Date.now();
+  const cid=ch.id;
+  pergunta('A ficha "'+(ch.nome||'Sem nome')+'" de '+(m.conta||'um jogador')+' vai ser apagada. Não dá para desfazer.',()=>{
+  const m2=mesa.find(x=>x.id===k)||m;const S=JSON.parse(JSON.stringify(m2.S));const ch={id:cid};S.chars=S.chars.filter(x=>x.id!==ch.id);S.at=Date.now();
   const p=S.chars.length?(()=>{if(!S.chars.some(x=>x.id===S.cur))S.cur=S.chars[0].id;return DB.doc('fichas/'+k).set({json:JSON.stringify(S),at:S.at,conta:m.conta,foto:m.foto}).then(()=>DB.doc('grupo/'+k).set({...sumOf(S),conta:m.conta,foto:m.foto,at:S.at}))})()
    :DB.doc('fichas/'+k).delete().then(()=>DB.doc('grupo/'+k).delete());
-  p.then(()=>{if(ctx.gm===k)ctx={S:own,gm:null};toast('Ficha apagada')},()=>toast('Não deu para apagar a ficha'));break}
+  p.then(()=>{if(ctx.gm===k){ctx={S:own,gm:null};render()}toast('Ficha apagada')},e=>toast('Não deu para apagar a ficha'+(e&&e.code?' ('+e.code+')':'')))});break}
  case'perfil':entradaR();break;
  case'sair':sair();break;
  case'copyM':{const m=mesa.find(x=>x.id===k),ch=m?.S.chars.find(x=>x.id===b.dataset.c);if(!ch)break;const code=btoa(unescape(encodeURIComponent(JSON.stringify(ch))));
