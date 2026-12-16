@@ -631,8 +631,8 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,c=C();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,k=b.dataset.k,c=C(),a=A();
  switch(act){
  case'novo':{const n=blank();own.chars.push(n);own.cur=n.id;save();render();location.hash='ficha';toast('Ficha nova criada');break}
- case'del':{if(b.dataset.sure){own.chars=own.chars.filter(x=>x.id!==c.id);if(!own.chars.length)own.chars.push(blank());own.cur=own.chars[0].id;save();render();toast('Ficha excluída')}
-  else{b.dataset.sure=1;b.textContent='Toque de novo para apagar';b.classList.add('rust');setTimeout(()=>{b.dataset.sure='';b.textContent='Apagar ficha';b.classList.remove('rust')},3000)}break}
+ case'del':{if(ctx.gm)break;if(!confirm('Apagar a ficha "'+(c.nome||'Sem nome')+'"? Não dá para desfazer.'))break;
+  own.chars=own.chars.filter(x=>x.id!==c.id);if(!own.chars.length)own.chars.push(blank());own.cur=own.chars[0].id;ctx.S=own;save();render();toast('Ficha apagada');break}
  case'aup':if(c.attr[k]<attrMax(c,k)&&(c.livre||pool(c)>0)){c.attr[k]++;save();render()}break;
  case'adn':if(c.attr[k]>1){c.attr[k]--;save();render()}break;
  case'up':case'dn':{const mx=k==='pv'?pvMax(c):pdMax(c);const v=Math.max(0,Math.min(mx,cur(c,k)+(act==='up'?1:-1)));c[k]=v;save();render();if(v===0)toast(k==='pv'?'PV zerado: caído. Role Corpo (dif. 1) por rodada.':'PD zerado: apagou. Volta com 1 PD e uma Marca.');break}
@@ -666,7 +666,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   c.hab.push(h?{n:h.n,t:h.t}:{n:'',t:''});save();render();toast(h?'Habilidade adicionada':'Escreva o nome e o que ela faz');break}
  case'habDel':c.hab.splice(+k,1);save();render();toast('Habilidade removida');break;
  case'delM':{const m=mesa.find(x=>x.id===k),ch=m?.S.chars.find(x=>x.id===b.dataset.c);if(!ch||!DB)break;
-  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para apagar "'+(ch.nome||'Sem nome')+'"';b.classList.add('rust');setTimeout(()=>{if(!b.isConnected)return;b.dataset.sure='';b.textContent='Apagar ficha';b.classList.remove('rust')},3500);break}
+  if(!confirm('Apagar a ficha "'+(ch.nome||'Sem nome')+'" de '+(m.conta||'um jogador')+'? Não dá para desfazer.'))break;
   const S=JSON.parse(JSON.stringify(m.S));S.chars=S.chars.filter(x=>x.id!==ch.id);S.at=Date.now();
   const p=S.chars.length?(()=>{if(!S.chars.some(x=>x.id===S.cur))S.cur=S.chars[0].id;return DB.doc('fichas/'+k).set({json:JSON.stringify(S),at:S.at,conta:m.conta,foto:m.foto}).then(()=>DB.doc('grupo/'+k).set({...sumOf(S),conta:m.conta,foto:m.foto,at:S.at}))})()
    :DB.doc('fichas/'+k).delete().then(()=>DB.doc('grupo/'+k).delete());
