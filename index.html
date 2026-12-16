@@ -103,6 +103,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--rust);flex:none}
 .sk .nm{font-weight:600;line-height:1.2}.sk .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .sk .nm input{font-size:15px;padding:2px}
 .tag{font-family:"Special Elite",serif;font-size:11px;color:var(--rust2);margin-left:6px;font-weight:400}
+.hab{padding:12px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}
+.hab.fixa p{margin:6px 0 0;font-size:14px;opacity:.85}
+.hab .btn{padding:6px 10px;min-width:0}
 .dice{min-width:64px;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(217,209,191,.08);font-weight:700;padding:0 10px;white-space:nowrap}
 .dice small{font-weight:400;color:var(--mute)}
 .legend{font-size:13px;color:var(--mute);margin-top:10px}
@@ -206,7 +209,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
  <div class="tools">
   <select id="who" aria-label="Escolher personagem"></select>
   <button class="btn" data-act="novo" id="bNovo">+ Nova</button>
-  <button class="btn ghost" data-act="del" id="bDel">Excluir</button>
+  <button class="btn ghost" data-act="del" id="bDel">Apagar ficha</button>
   <button class="btn ghost who-b" data-act="perfil" id="bPerfil">Entrar</button>
   <button class="ico" data-act="som" id="bSom" aria-label="Ligar ou desligar o som"></button>
   <button class="ico" data-act="cfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -269,11 +272,14 @@ seminarista:{n:'Seminarista',req:a=>a.pres>=2,reqT:'Presença 2',per:['coragem',
  eq:['Celular','Bíblia de bolso','Terço de madeira','Vela grossa e fósforos','Garrafa de água benta','Lanterna','Chave da igreja matriz','Carta da diocese']}};
 const blank=()=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:'',arq:'',idade:'',origem:'',motivo:'',jogador:'',
  attr:{corpo:1,agil:1,mente:1,sent:1,pres:1},per:{},oficio:'',pv:null,pd:null,caido:[false,false,false],
- lemb:[{t:'',r:false},{t:'',r:false},{t:'',r:false}],equip:['','','','','',''],marcas:['','',''],rec:{pilhas:0,fos:0,comb:0,mun:0},notas:'',marcos:'',livre:false});
+ lemb:[{t:'',r:false},{t:'',r:false},{t:'',r:false}],equip:['','','','','',''],marcas:['','',''],rec:{pilhas:0,fos:0,comb:0,mun:0},notas:'',marcos:'',livre:false,hab:[]});
+// habilidades do sistema (as dos arquétipos), para adicionar na ficha
+const HAB=Object.entries(ARQ).map(([k,a])=>{const i=a.bonus.indexOf(':');return{k,n:a.bonus.slice(0,i).trim(),t:a.bonus.slice(i+1).trim(),de:a.n}});
 function fixC(c){const b=blank();if(!c||typeof c!=='object')return b;for(const k in b)if(c[k]===undefined||c[k]===null&&k!=='pv'&&k!=='pd')c[k]=b[k];
  if(typeof c.attr!=='object')c.attr=b.attr;for(const k in b.attr)c.attr[k]=Math.max(1,Math.min(4,+c.attr[k]||1));
  if(typeof c.per!=='object')c.per={};if(typeof c.rec!=='object')c.rec=b.rec;for(const k in b.rec)c.rec[k]=+c.rec[k]||0;
- for(const k of['caido','lemb','equip','marcas'])if(!Array.isArray(c[k]))c[k]=b[k];return c}
+ for(const k of['caido','lemb','equip','marcas','hab'])if(!Array.isArray(c[k]))c[k]=b[k];
+ c.hab=c.hab.filter(h=>h&&typeof h==='object').slice(0,12).map(h=>({n:String(h.n||'').slice(0,60),t:String(h.t||'').slice(0,600)}));return c}
 function fixS(s){if(!s||!Array.isArray(s.chars)||!s.chars.length){const c=blank();s={chars:[c],cur:c.id,at:0}}s.chars=s.chars.map(fixC);if(!s.chars.some(c=>c.id===s.cur))s.cur=s.chars[0].id;s.at=+s.at||0;return s}
 const lvl=(c,k)=>{const a=ARQ[c.arq];const v=+c.per[k]||0;return a&&a.per.includes(k)?Math.max(1,v):v};
 const pen=(c,k)=>(ARQ[c.arq]?.pen?.[k])||0;
@@ -329,7 +335,13 @@ function render(){
    <div class="checks">Caído, falhas: ${c.caido.map((v,i)=>`<input type="checkbox" data-f="caido.${i}" ${v?'checked':''} aria-label="Falha ${i+1}">`).join('')}<span class="legend" style="margin:0">3 falhas = morte</span></div></div></div>
   <div class="col">${a?`<div class="card arq"><h2>${esc(a.n)}</h2><p><b>Pré-requisito:</b> ${esc(a.reqT)}</p>
    <h3>Bônus</h3><p>${esc(a.bonus)}</p><h3>Fraquezas</h3><ul>${a.fraq.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
-   <h3>Equipamento inicial</h3><p>${a.eq.map(esc).join(' · ')}</p></div>`:`<div class="card"><h2>Escolha um arquétipo</h2><p class="legend">O bônus, as fraquezas e o equipamento aparecem aqui. As perícias do arquétipo são marcadas sozinhas.</p></div>`}</div>
+   <h3>Equipamento inicial</h3><p>${a.eq.map(esc).join(' · ')}</p></div>`:`<div class="card"><h2>Escolha um arquétipo</h2><p class="legend">O bônus, as fraquezas e o equipamento aparecem aqui. As perícias do arquétipo são marcadas sozinhas.</p></div>`}
+   <div class="card"><h2>Habilidades</h2>
+    ${a?`<div class="hab fixa"><b>${esc(HAB.find(h=>h.k===c.arq).n)}</b> <span class="tag">arquétipo</span><p>${esc(HAB.find(h=>h.k===c.arq).t)}</p></div>`:''}
+    ${c.hab.map((h,i)=>`<div class="hab"><div style="display:flex;gap:8px;align-items:center"><input data-f="hab.${i}.n" value="${esc(h.n)}" placeholder="Nome da habilidade" aria-label="Nome da habilidade ${i+1}" style="flex:1;font-weight:600"><button class="btn ghost" data-act="habDel" data-k="${i}" aria-label="Remover habilidade">✕</button></div>
+     <textarea data-f="hab.${i}.t" placeholder="O que ela faz" aria-label="Descrição da habilidade ${i+1}" style="min-height:96px;margin-top:6px">${esc(h.t)}</textarea></div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:10px"><select id="habSel" aria-label="Escolher habilidade" style="flex:1"><option value="">Escolha uma habilidade…</option>${HAB.filter(h=>h.k!==c.arq).map(h=>`<option value="${h.k}">${esc(h.n)} (${esc(h.de)})</option>`).join('')}<option value="nova">Escrever uma habilidade minha</option></select><button class="btn" data-act="habAdd">Adicionar</button></div>
+    <p class="legend">Ganhou uma habilidade com Marcos ou combinou com o mestre? Adicione aqui.</p></div></div>
  </section>
  <section class="pane" data-p="pericias">${gmBan}
   <div class="card"><h2>Atributos</h2><div class="pool">${chips.join('')}</div>
@@ -397,11 +409,13 @@ function sheetCard(m,c,ativa){const a=ARQ[c.arq];const tr=PER.filter(p=>lvl(c,p[
   <div class="mini"><div>PV<b>${pv} / ${pvMax(c)}</b><div class="bar"><i style="width:${pv/pvMax(c)*100}%"></i></div></div><div>PD<b>${pd} / ${pdMax(c)}</b><div class="bar" ><i style="width:${pd/pdMax(c)*100}%;background:var(--rust2)"></i></div></div></div>
   <div class="attrs">${ATR.map(([k,n])=>`<span class="chip">${n} ${c.attr[k]}</span>`).join('')}</div>
   <h4>Perícias</h4><ul>${tr.map(p=>`<li>${PN[p[0]]}${p[0]==='oficio'&&c.oficio?' ('+esc(c.oficio)+')':''}${lvl(c,p[0])>1?' ●':''}: ${Math.max(0,dice(c,p[0]))} dados</li>`).join('')||'<li class="empty">nenhuma</li>'}</ul>
+  <h4>Habilidades</h4><ul>${[...(a?[HAB.find(h=>h.k===c.arq)]:[]),...c.hab.filter(h=>h.n||h.t)].map(h=>`<li><b>${esc(h.n||'Sem nome')}</b>${h.t?': '+esc(h.t):''}</li>`).join('')||'<li class="empty">nenhuma</li>'}</ul>
   <h4>Lembranças</h4><ul>${c.lemb.filter(l=>l.t).map(l=>`<li class="${l.r?'s':''}">${esc(l.t)}</li>`).join('')||'<li class="empty">nenhuma</li>'}</ul>
   <h4>Marcas</h4><ul>${c.marcas.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="empty">nenhuma</li>'}</ul>
   <h4>Equipamento</h4><ul>${c.equip.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="empty">nada</li>'}</ul>
   ${c.notas?`<details><summary>Anotações</summary><p style="white-space:pre-wrap;font-size:14px">${esc(c.notas)}</p></details>`:''}
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1" data-act="gm" data-k="${esc(m.id)}" data-c="${esc(c.id)}">Editar ficha</button><button class="btn ghost" data-act="copyM" data-k="${esc(m.id)}" data-c="${esc(c.id)}" title="Para o jogador importar na aba Diário">Copiar código</button></div></article>`}
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1" data-act="gm" data-k="${esc(m.id)}" data-c="${esc(c.id)}">Editar ficha</button><button class="btn ghost" data-act="copyM" data-k="${esc(m.id)}" data-c="${esc(c.id)}" title="Para o jogador importar na aba Diário">Copiar código</button></div>
+  <button class="btn ghost" style="width:100%;margin-top:8px" data-act="delM" data-k="${esc(m.id)}" data-c="${esc(c.id)}">Apagar ficha</button></article>`}
 
 // ===== salvar =====
 let tmr,chain=Promise.resolve(),lastSum={};
@@ -433,6 +447,7 @@ function subscribe(){let first=true;
     LS.set('fc.dono',uid);
     if(!ctx.gm){if(!cloud||mine.length)flush();else status('Salvo na nuvem ✓')}return}
    if(cloud&&+v.at>=own.at){usa(cloud);if(!ctx.gm)status('Salvo na nuvem ✓')}else if(!ctx.gm)flush();return}
+  if(!v&&!s.metadata.fromCache){usa(fixS(null));if(!ctx.gm)toast('O mestre apagou a sua ficha');return}
   if(cloud&&+v.at>own.at&&!typing()){usa(cloud);if(!ctx.gm)toast('Sua ficha foi atualizada pelo mestre')}
  },()=>status('Sem acesso à nuvem; salvo neste aparelho')));
  if(role==='mestre'){unsubs.push(DB.collection('fichas').onSnapshot(q=>{mesa=q.docs.filter(x=>x.id!==uid).map(x=>{const d=x.data()||{};let S;try{S=fixS(JSON.parse(d.json))}catch(e){S=fixS(null)}return{id:x.id,S,at:+d.at||0,conta:String(d.conta||''),foto:fotoOk(d.foto)?d.foto:''}}).sort((a,b)=>b.at-a.at);
@@ -617,7 +632,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  switch(act){
  case'novo':{const n=blank();own.chars.push(n);own.cur=n.id;save();render();location.hash='ficha';toast('Ficha nova criada');break}
  case'del':{if(b.dataset.sure){own.chars=own.chars.filter(x=>x.id!==c.id);if(!own.chars.length)own.chars.push(blank());own.cur=own.chars[0].id;save();render();toast('Ficha excluída')}
-  else{b.dataset.sure=1;b.textContent='Toque de novo';b.classList.add('rust');setTimeout(()=>{b.dataset.sure='';b.textContent='Excluir';b.classList.remove('rust')},3000)}break}
+  else{b.dataset.sure=1;b.textContent='Toque de novo para apagar';b.classList.add('rust');setTimeout(()=>{b.dataset.sure='';b.textContent='Apagar ficha';b.classList.remove('rust')},3000)}break}
  case'aup':if(c.attr[k]<attrMax(c,k)&&(c.livre||pool(c)>0)){c.attr[k]++;save();render()}break;
  case'adn':if(c.attr[k]>1){c.attr[k]--;save();render()}break;
  case'up':case'dn':{const mx=k==='pv'?pvMax(c):pdMax(c);const v=Math.max(0,Math.min(mx,cur(c,k)+(act==='up'?1:-1)));c[k]=v;save();render();if(v===0)toast(k==='pv'?'PV zerado: caído. Role Corpo (dif. 1) por rodada.':'PD zerado: apagou. Volta com 1 PD e uma Marca.');break}
@@ -646,6 +661,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'imp':{try{const p=fixC(JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))));p.id='c'+Date.now().toString(36);ctx.S.chars.push(p);ctx.S.cur=p.id;save();render();toast('Ficha importada')}catch(err){toast('Código inválido')}break}
  case'gm':{const m=mesa.find(x=>x.id===k);if(!m)break;ctx={S:JSON.parse(JSON.stringify(m.S)),gm:k};ctx.S.cur=b.dataset.c;render();location.hash='ficha';toast('Editando a ficha do jogador');break}
  case'sairGM':ctx={S:own,gm:null};render();location.hash='grupo';break;
+ case'habAdd':{const v=$('#habSel').value;if(!v){toast('Escolha uma habilidade na lista');break}if(c.hab.length>=12){toast('Já tem habilidades demais nesta ficha');break}
+  const h=HAB.find(x=>x.k===v);if(h&&c.hab.some(x=>x.n===h.n)){toast('Essa habilidade já está na ficha');break}
+  c.hab.push(h?{n:h.n,t:h.t}:{n:'',t:''});save();render();toast(h?'Habilidade adicionada':'Escreva o nome e o que ela faz');break}
+ case'habDel':c.hab.splice(+k,1);save();render();toast('Habilidade removida');break;
+ case'delM':{const m=mesa.find(x=>x.id===k),ch=m?.S.chars.find(x=>x.id===b.dataset.c);if(!ch||!DB)break;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para apagar "'+(ch.nome||'Sem nome')+'"';b.classList.add('rust');setTimeout(()=>{if(!b.isConnected)return;b.dataset.sure='';b.textContent='Apagar ficha';b.classList.remove('rust')},3500);break}
+  const S=JSON.parse(JSON.stringify(m.S));S.chars=S.chars.filter(x=>x.id!==ch.id);S.at=Date.now();
+  const p=S.chars.length?(()=>{if(!S.chars.some(x=>x.id===S.cur))S.cur=S.chars[0].id;return DB.doc('fichas/'+k).set({json:JSON.stringify(S),at:S.at,conta:m.conta,foto:m.foto}).then(()=>DB.doc('grupo/'+k).set({...sumOf(S),conta:m.conta,foto:m.foto,at:S.at}))})()
+   :DB.doc('fichas/'+k).delete().then(()=>DB.doc('grupo/'+k).delete());
+  p.then(()=>{if(ctx.gm===k)ctx={S:own,gm:null};toast('Ficha apagada')},()=>toast('Não deu para apagar a ficha'));break}
  case'perfil':entradaR();break;
  case'sair':sair();break;
  case'copyM':{const m=mesa.find(x=>x.id===k),ch=m?.S.chars.find(x=>x.id===b.dataset.c);if(!ch)break;const code=btoa(unescape(encodeURIComponent(JSON.stringify(ch))));
